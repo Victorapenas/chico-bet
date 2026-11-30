@@ -357,9 +357,14 @@ try {
 
         <!-- Rodízio de Partidas do Baba -->
         <div class="bench-section" id="partidas-rodizio-wrap" style="margin-bottom:20px;">
-          <div class="bench-head">
-            <h4>Cronograma de Partidas &bull; Rodízio de Times Inteiros</h4>
-            <span style="font-size:0.8rem; color:var(--text-gray);">Descanso automático após cada partida</span>
+          <div class="bench-head" id="cronograma-head" style="flex-wrap:wrap; gap:10px;">
+            <div>
+              <h4>Cronograma de Partidas &bull; Rodízio de Times Inteiros</h4>
+              <span id="cronograma-subtitulo" style="font-size:0.8rem; color:var(--text-gray);">Descanso automático após cada partida</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-cronograma" aria-expanded="true">
+              Minimizar &#9652;
+            </button>
           </div>
           <div id="grid-partidas-geradas" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
         </div>
@@ -683,7 +688,7 @@ try {
   <script src="js/cartas.js"></script>
   <script src="js/cadastro.js"></script>
   <script src="sorteio.js"></script>
-  <script src="js/sorteio-ui.js?v=7"></script>
+  <script src="js/sorteio-ui.js?v=8"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>

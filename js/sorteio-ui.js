@@ -33,6 +33,7 @@ var timeAtivoCampo = 0;
 var rodadaAtivaCampo = 0;
 var sorteioAtualUid = null;
 var sorteioAtualDataSalvo = null;
+var cronogramaMinimizado = false;
 
 var STORAGE_KEY_HISTORICO_SORTEIOS = "chico_bet_historico_sorteios";
 var MAX_HISTORICO_SORTEIOS = 20;
@@ -46,6 +47,7 @@ function iniciarSorteio() {
   var btnRefazer = document.getElementById("btn-refazer-sorteio");
   var btnWhats = document.getElementById("btn-whats");
   var btnFecharBaba = document.getElementById("btn-fechar-baba");
+  var btnToggleCronograma = document.getElementById("btn-toggle-cronograma");
   var btnAddGkFora = document.getElementById("btn-add-gk-fora");
 
   var cfgModoGoleiro = document.getElementById("cfg-modo-goleiro");
@@ -97,6 +99,7 @@ function iniciarSorteio() {
   if (btnRefazer) btnRefazer.addEventListener("click", executarSorteio);
   if (btnWhats) btnWhats.addEventListener("click", compartilharWhatsApp);
   if (btnFecharBaba) btnFecharBaba.addEventListener("click", fecharBabaAtual);
+  if (btnToggleCronograma) btnToggleCronograma.addEventListener("click", toggleCronogramaPartidas);
 
   // Inicializa marcando todos os atletas presentes
   carregarJogadores().forEach(function(j) { confirmadosIds.add(j.id); });
@@ -614,6 +617,34 @@ function renderizarResultados() {
     });
     partidasContainer.innerHTML = pGridHtml;
   }
+  aplicarEstadoCronograma();
+}
+
+function aplicarEstadoCronograma() {
+  var grid = document.getElementById("grid-partidas-geradas");
+  var head = document.getElementById("cronograma-head");
+  var btn = document.getElementById("btn-toggle-cronograma");
+  var totalPartidas = Array.isArray(partidasAtuais) ? partidasAtuais.length : 0;
+
+  if (grid) {
+    grid.style.display = cronogramaMinimizado ? "none" : "grid";
+  }
+  if (head) {
+    head.style.marginBottom = cronogramaMinimizado ? "0" : "";
+    head.style.paddingBottom = cronogramaMinimizado ? "0" : "";
+    head.style.borderBottom = cronogramaMinimizado ? "none" : "";
+  }
+  if (btn) {
+    btn.setAttribute("aria-expanded", cronogramaMinimizado ? "false" : "true");
+    btn.innerHTML = cronogramaMinimizado
+      ? ("Expandir" + (totalPartidas > 0 ? " (" + totalPartidas + " partidas)" : "") + " &#9662;")
+      : "Minimizar &#9652;";
+  }
+}
+
+function toggleCronogramaPartidas() {
+  cronogramaMinimizado = !cronogramaMinimizado;
+  aplicarEstadoCronograma();
 }
 
 window.selecionarTimeCampo = function(indice) {
