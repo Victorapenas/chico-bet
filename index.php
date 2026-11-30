@@ -65,7 +65,7 @@ try {
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/cartas-fut.css">
-  <link rel="stylesheet" href="css/sorteio.css">
+  <link rel="stylesheet" href="css/sorteio.css?v=2">
   <link rel="stylesheet" href="css/responsivo.css">
   <script>
     // Injeção de dados sincronizados diretamente pelo PHP
@@ -92,6 +92,7 @@ try {
             <li><button class="nav-btn active" data-tela="inicio">Início</button></li>
             <li><button class="nav-btn" data-tela="elenco">Elenco &amp; Cartas</button></li>
             <li><button class="nav-btn" data-tela="setup">Sortear Baba</button></li>
+            <li><button class="nav-btn" data-tela="historico">Sorteios Salvos <span id="nav-historico-count" class="nav-count-badge" style="display:none;">0</span></button></li>
           </ul>
 
           <!-- Autenticação / Perfil -->
@@ -130,6 +131,9 @@ try {
           <button class="btn btn-ghost btn-lg" id="btn-novo-jogador-hero">Cadastrar Atleta</button>
         </div>
       </div>
+
+      <!-- Atalho do Último Sorteio Salvo -->
+      <div id="dash-ultimo-sorteio" style="display:none; margin-bottom:20px;"></div>
 
       <!-- Informação da Quadra do IFBA -->
       <div class="info-bar">
@@ -221,6 +225,9 @@ try {
           <h2 style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 800;">Lista de Presença &amp; Sorteio</h2>
           <p style="color: var(--text-gray); font-size: 0.88rem;">Marque os jogadores presentes na quadra hoje e clique no botão para sortear os times.</p>
         </div>
+
+        <!-- Atalho para Sorteios Salvos -->
+        <div id="setup-atalho-salvos" class="setup-atalho-salvos" style="display:none;"></div>
 
         <!-- Painel de Configurações do Sorteio -->
         <div class="info-bar" style="background:var(--bg-card); border-left:4px solid var(--gold); padding:16px; margin-bottom:18px;">
@@ -361,10 +368,25 @@ try {
         <div class="result-footer" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
           <button class="btn btn-primary btn-lg" id="btn-whats">Copiar e Compartilhar no WhatsApp</button>
           <button class="btn btn-secondary btn-lg" id="btn-fechar-baba" style="background:#0f766e; border-color:#14b8a6; color:#fff;">
-            Encerrar Baba &amp; Salvar Histórico
+            Salvar Sorteio
           </button>
+          <button class="btn btn-secondary btn-lg" data-tela="historico">Ver Sorteios Salvos</button>
           <button class="btn btn-ghost btn-lg" data-tela="elenco">Ver Todas as Cartas</button>
         </div>
+      </div>
+    </section>
+
+    <!-- 5. TELA DE SORTEIOS SALVOS (HISTÓRICO PERSISTENTE) -->
+    <section id="v-historico" class="view">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div>
+          <h2 style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 800;">Sorteios Salvos</h2>
+          <p style="color: var(--text-gray); font-size: 0.88rem;">Acesse e reabra qualquer sorteio salvo mesmo após sair da tela ou reiniciar o site.</p>
+        </div>
+        <button class="btn btn-primary" data-tela="setup">Novo Sorteio</button>
+      </div>
+      <div id="lista-sorteios-salvos" class="hist-list-wrap">
+        <!-- Renderizado dinamicamente via sorteio-ui.js -->
       </div>
     </section>
 
@@ -657,11 +679,11 @@ try {
   <!-- Scripts Modulares -->
   <script src="js/utils.js"></script>
   <script src="js/dados.js"></script>
-  <script src="js/navegacao.js"></script>
+  <script src="js/navegacao.js?v=2"></script>
   <script src="js/cartas.js"></script>
   <script src="js/cadastro.js"></script>
   <script src="sorteio.js"></script>
-  <script src="js/sorteio-ui.js?v=5"></script>
+  <script src="js/sorteio-ui.js?v=7"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>

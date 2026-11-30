@@ -31,6 +31,13 @@ var resultadoAtual = null;
 var partidasAtuais = [];
 var timeAtivoCampo = 0;
 var rodadaAtivaCampo = 0;
+var sorteioAtualUid = null;
+var sorteioAtualDataSalvo = null;
+
+var STORAGE_KEY_HISTORICO_SORTEIOS = "chico_bet_historico_sorteios";
+var MAX_HISTORICO_SORTEIOS = 20;
+var historicoMemoriaCache = null;
+var localStorageHistoricoFalhou = false;
 
 function iniciarSorteio() {
   var btnTodos = document.getElementById("btn-marcar-todos");
@@ -107,6 +114,8 @@ function iniciarSorteio() {
   }
 
   renderizarPresenca();
+  atualizarAtalhosHistorico();
+  sincronizarHistoricoComServidor();
 }
 
 window.aplicarSugestaoTimes = function(num) {
@@ -286,6 +295,8 @@ function executarSorteio() {
     partidasAtuais = Sorteio.gerarPartidas(resultadoAtual, 8);
     timeAtivoCampo = 0;
     rodadaAtivaCampo = 0;
+    sorteioAtualUid = "sorteio_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    sorteioAtualDataSalvo = null;
 
     renderizarResultados();
     irPara("resultado");
@@ -311,7 +322,10 @@ function renderizarResultados() {
   if (statusText) {
     var diffGeral = (resultadoAtual.diferencaOVR !== undefined ? resultadoAtual.diferencaOVR : (resultadoAtual.equilibrio ? resultadoAtual.equilibrio.diferencaGeral : 0)).toFixed(2);
     var diffTitulares = (resultadoAtual.diferencaTitulares !== undefined ? resultadoAtual.diferencaTitulares : (resultadoAtual.equilibrio ? resultadoAtual.equilibrio.diferencaTitulares : 0)).toFixed(2);
-    statusText.innerHTML = "<strong>Equilíbrio Técnico de OVR:</strong> Diferença geral de apenas <strong>" + diffGeral + " OVR</strong> (Titulares: " + diffTitulares + " OVR).";
+    var seloSalvo = sorteioAtualDataSalvo
+      ? ' &bull; <span style="color:#5eead4; font-weight:700;">Salvo em ' + sorteioAtualDataSalvo + '</span>'
+      : '';
+    statusText.innerHTML = "<strong>Equilíbrio Técnico de OVR:</strong> Diferença geral de apenas <strong>" + diffGeral + " OVR</strong> (Titulares: " + diffTitulares + " OVR)." + seloSalvo;
   }
 
   // 2. Avisos do Sorteio
@@ -784,39 +798,583 @@ function desenharCampo7a0(time, rodadaIndex) {
 }
 
 /**
- * Encerra o baba, atualiza contadores (vezesNoGol, jogosForaSeguidos) e salva no PHP / LocalStorage
+ * Formata data/hora local no padrão DD/MM/AAAA HH:MM
+ */
+function formatarDataHoraBR(dataObj) {
+  var d = dataObj instanceof Date ? dataObj : new Date(dataObj);
+  if (isNaN(d.getTime())) d = new Date();
+  var pad = function(n) { return n < 10 ? "0" + n : String(n); };
+  return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+/**
+ * Compacta um jogador para snapshot persistente, removendo fotos base64 gigantes
+ * e mantendo apenas os campos necessários para renderizar campo, cards, rodízio e WhatsApp.
+ * As fotos completas são re-hidratadas automaticamente do elenco ao reabrir o sorteio.
+ */
+function limparSnapshotJogador(j) {
+  if (!j || typeof j !== "object") return j;
+  var fotoSegura = "";
+  if (typeof j.foto === "string" && j.foto.indexOf("data:") !== 0 && j.foto.length <= 300) {
+    fotoSegura = j.foto;
+  }
+  return {
+    id: j.id || "",
+    nome: j.nome || "",
+    apelido: j.apelido || "",
+    posicao: j.posicao || "",
+    posicaoSecundaria: j.posicaoSecundaria || "",
+    papel: j.papel || j.posicao || "",
+    encaixe: j.encaixe || "principal",
+    status: j.status || j.categoria || "mensalista",
+    categoria: j.categoria || j.status || "mensalista",
+    ovr: j.ovr || 0,
+    foto: fotoSegura
+  };
+}
+
+/**
+ * Sanitização recursiva profunda: garante que NENHUMA foto base64 gigante sobreviva
+ * em qualquer nível (incluindo escalaRevezamento[].trocas[].sai/entra e partidas[].escalacaoA/B.trocas)
+ */
+function sanitizarProfundoParaSalvar(valor, profundidade) {
+  profundidade = profundidade || 0;
+  if (profundidade > 12 || valor === null || valor === undefined) return valor;
+  if (typeof valor === "string") {
+    if (valor.indexOf("data:") === 0 && valor.length > 500) return "";
+    return valor;
+  }
+  if (typeof valor !== "object") return valor;
+  if (Array.isArray(valor)) {
+    return valor.map(function(item) {
+      return sanitizarProfundoParaSalvar(item, profundidade + 1);
+    });
+  }
+  // Se parece objeto de jogador (tem nome e posicao/ovr), compacta direto
+  if (valor.nome && (valor.posicao !== undefined || valor.ovr !== undefined || valor.papel !== undefined)) {
+    return limparSnapshotJogador(valor);
+  }
+  var out = {};
+  Object.keys(valor).forEach(function(k) {
+    if (k === "foto" && typeof valor[k] === "string" && (valor[k].indexOf("data:") === 0 || valor[k].length > 300)) {
+      out[k] = "";
+    } else {
+      out[k] = sanitizarProfundoParaSalvar(valor[k], profundidade + 1);
+    }
+  });
+  return out;
+}
+
+function limparSnapshotResultado(res) {
+  return sanitizarProfundoParaSalvar(res, 0);
+}
+
+function limparSnapshotPartidas(partidas) {
+  if (!Array.isArray(partidas)) return [];
+  return sanitizarProfundoParaSalvar(partidas, 0);
+}
+
+/**
+ * Re-hidrata fotos dos atletas a partir do elenco atual ao reabrir um sorteio salvo
+ */
+function hidratarSorteioSalvo(resultado, partidas) {
+  var elenco = (typeof carregarJogadores === "function") ? carregarJogadores() : [];
+  var mapaPorId = {};
+  var mapaPorNome = {};
+  elenco.forEach(function(j) {
+    if (j.id) mapaPorId[j.id] = j;
+    if (j.nome) mapaPorNome[j.nome.toLowerCase()] = j;
+  });
+
+  var completarJogador = function(at) {
+    if (!at || typeof at !== "object") return at;
+    var copia = Object.assign({}, at);
+    if (!copia.foto) {
+      var ref = (copia.id && mapaPorId[copia.id]) || (copia.nome && mapaPorNome[copia.nome.toLowerCase()]);
+      if (ref && ref.foto) copia.foto = ref.foto;
+    }
+    return copia;
+  };
+
+  var resHidratado = Object.assign({}, resultado);
+  resHidratado.times = (resHidratado.times || []).map(function(t) {
+    var tc = Object.assign({}, t);
+    if (Array.isArray(tc.jogadores)) tc.jogadores = tc.jogadores.map(completarJogador);
+    if (Array.isArray(tc.titulares)) tc.titulares = tc.titulares.map(completarJogador);
+    if (Array.isArray(tc.reservas)) tc.reservas = tc.reservas.map(completarJogador);
+    if (tc.goleiro && typeof tc.goleiro === "object") tc.goleiro = completarJogador(tc.goleiro);
+    if (!tc.goleiro) {
+      var lista = tc.jogadores || tc.titulares || [];
+      var gk = lista.find(function(a) { return (a.papel || a.posicao) === "GOL"; });
+      if (gk) tc.goleiro = gk;
+    }
+    if (Array.isArray(tc.escalaRevezamento)) {
+      tc.escalaRevezamento = tc.escalaRevezamento.map(function(rod) {
+        var rc = Object.assign({}, rod);
+        if (Array.isArray(rc.emQuadra)) rc.emQuadra = rc.emQuadra.map(completarJogador);
+        if (Array.isArray(rc.noBanco)) rc.noBanco = rc.noBanco.map(completarJogador);
+        return rc;
+      });
+    }
+    return tc;
+  });
+  if (Array.isArray(resHidratado.espera)) {
+    resHidratado.espera = resHidratado.espera.map(completarJogador);
+  }
+
+  return {
+    resultado: resHidratado,
+    partidas: Array.isArray(partidas) ? partidas.slice() : []
+  };
+}
+
+/**
+ * Lê o histórico de sorteios salvos do LocalStorage (com fallback em memória se LocalStorage estiver cheio)
+ */
+function carregarHistoricoSorteios() {
+  if (localStorageHistoricoFalhou && Array.isArray(historicoMemoriaCache)) {
+    return historicoMemoriaCache.slice();
+  }
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY_HISTORICO_SORTEIOS);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        historicoMemoriaCache = parsed;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return Array.isArray(historicoMemoriaCache) ? historicoMemoriaCache.slice() : [];
+}
+
+/**
+ * Salva o histórico de sorteios no LocalStorage (mantendo até MAX_HISTORICO_SORTEIOS)
+ */
+function guardarHistoricoSorteios(lista) {
+  var segura = Array.isArray(lista) ? lista.slice(0, MAX_HISTORICO_SORTEIOS) : [];
+  historicoMemoriaCache = segura.slice();
+  try {
+    localStorage.setItem(STORAGE_KEY_HISTORICO_SORTEIOS, JSON.stringify(segura));
+    localStorageHistoricoFalhou = false;
+    return true;
+  } catch (e) {
+    // Se estourar cota, reduz mantendo os mais recentes
+    while (segura.length > 1) {
+      segura.pop();
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORICO_SORTEIOS, JSON.stringify(segura));
+        historicoMemoriaCache = segura.slice();
+        localStorageHistoricoFalhou = false;
+        return true;
+      } catch (e2) {}
+    }
+    // Última tentativa: salvar versão mínima sem escalas de revezamento detalhadas
+    try {
+      var minima = segura.map(function(reg) {
+        var r = Object.assign({}, reg);
+        if (r.resultado && Array.isArray(r.resultado.times)) {
+          r.resultado = Object.assign({}, r.resultado, {
+            times: r.resultado.times.map(function(t) {
+              var tc = Object.assign({}, t);
+              delete tc.escalaRevezamento;
+              return tc;
+            })
+          });
+        }
+        return r;
+      });
+      localStorage.setItem(STORAGE_KEY_HISTORICO_SORTEIOS, JSON.stringify(minima));
+      localStorageHistoricoFalhou = false;
+      return true;
+    } catch (e3) {
+      localStorageHistoricoFalhou = true;
+      console.warn("LocalStorage sem espaço para histórico; usando persistência via MySQL:", e3);
+      return false;
+    }
+  }
+}
+
+/**
+ * Normaliza um item vindo do MySQL (api/baba.php) para o formato local do histórico
+ */
+function converterRegistroApiParaLocal(item) {
+  var times = Array.isArray(item.times) ? item.times : [];
+  return {
+    id: "db_" + item.id,
+    babaId: Number(item.id),
+    dataIso: item.criadoEm || new Date().toISOString(),
+    dataFormatada: item.data || formatarDataHoraBR(item.criadoEm || new Date()),
+    resultado: {
+      times: times,
+      espera: [],
+      avisos: [],
+      numTimes: Number(item.numTimes || times.length),
+      tamanhoTime: Number(item.tamanhoTime || 6),
+      modoGoleiro: item.modoGoleiro || "com",
+      diferencaOVR: Number(item.diferencaOVR || 0),
+      diferencaTitulares: Number(item.diferencaTitulares || 0)
+    },
+    partidas: Array.isArray(item.partidas) ? item.partidas : []
+  };
+}
+
+/**
+ * Sincroniza histórico com o banco MySQL via GET api/baba.php (quando disponível)
+ */
+function sincronizarHistoricoComServidor() {
+  if (typeof fetch !== "function") return;
+  try {
+    fetch("api/baba.php", { method: "GET" })
+      .then(function(resp) {
+        if (!resp.ok) return null;
+        return resp.json();
+      })
+      .then(function(dados) {
+        if (!dados || dados.status !== "sucesso" || !Array.isArray(dados.historico)) return;
+        var locais = carregarHistoricoSorteios();
+        var babaIdsLocais = {};
+        locais.forEach(function(r) {
+          if (r.babaId) babaIdsLocais[Number(r.babaId)] = true;
+        });
+
+        var alterou = false;
+        dados.historico.forEach(function(itemApi) {
+          var bid = Number(itemApi.id);
+          if (!babaIdsLocais[bid] && Array.isArray(itemApi.times) && itemApi.times.length > 0) {
+            locais.push(converterRegistroApiParaLocal(itemApi));
+            babaIdsLocais[bid] = true;
+            alterou = true;
+          }
+        });
+
+        if (alterou) {
+          locais.sort(function(a, b) {
+            var ta = new Date(a.dataIso || 0).getTime() || 0;
+            var tb = new Date(b.dataIso || 0).getTime() || 0;
+            return tb - ta;
+          });
+          guardarHistoricoSorteios(locais);
+          atualizarAtalhosHistorico();
+          renderizarHistoricoSorteios();
+        }
+      })
+      .catch(function() {});
+  } catch (e) {}
+}
+
+/**
+ * Atualiza badges e atalhos de acesso rápido ao último sorteio salvo (Início, Setup e Navbar)
+ */
+function atualizarAtalhosHistorico() {
+  var historico = carregarHistoricoSorteios();
+  var total = historico.length;
+
+  // Badge na barra de navegação
+  var navBadge = document.getElementById("nav-historico-count");
+  if (navBadge) {
+    if (total > 0) {
+      navBadge.textContent = String(total);
+      navBadge.style.display = "inline-flex";
+    } else {
+      navBadge.style.display = "none";
+    }
+  }
+
+  // Card de "Último Sorteio Salvo" na tela inicial
+  var dashBox = document.getElementById("dash-ultimo-sorteio");
+  if (dashBox) {
+    if (total === 0) {
+      dashBox.style.display = "none";
+      dashBox.innerHTML = "";
+    } else {
+      var ultimo = historico[0];
+      var times = (ultimo.resultado && ultimo.resultado.times) ? ultimo.resultado.times : [];
+      var totalAtletas = times.reduce(function(acc, t) {
+        return acc + (t.jogadores || t.titulares || []).length + (t.reservas || []).length;
+      }, 0);
+      var resumoTimes = times.map(function(t) {
+        var media = t.mediaOVR !== undefined ? t.mediaOVR : (t.mediaGeral !== undefined ? t.mediaGeral : 0);
+        return '<span class="hist-team-pill">' + t.nome + ' (' + media + ' OVR)</span>';
+      }).join("");
+
+      dashBox.style.display = "block";
+      dashBox.innerHTML =
+        '<div class="ultimo-sorteio-card">' +
+          '<div class="ultimo-sorteio-info">' +
+            '<div class="ultimo-sorteio-kicker">Último Sorteio Salvo &bull; ' + (ultimo.dataFormatada || '') + '</div>' +
+            '<h4 style="margin:2px 0 6px 0; font-family:var(--font-display); font-size:1.15rem;">' +
+              times.length + ' Times &bull; ' + totalAtletas + ' Atletas Escalados' +
+            '</h4>' +
+            '<div class="hist-teams-pills">' + resumoTimes + '</div>' +
+          '</div>' +
+          '<div class="ultimo-sorteio-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="abrirUltimoSorteioSalvo()">Abrir Último Sorteio</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-tela="historico">Ver Todos (' + total + ')</button>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+
+  // Barra de atalho na tela de Setup
+  var setupBox = document.getElementById("setup-atalho-salvos");
+  if (setupBox) {
+    if (total === 0) {
+      setupBox.style.display = "none";
+      setupBox.innerHTML = "";
+    } else {
+      var ult = historico[0];
+      setupBox.style.display = "flex";
+      setupBox.innerHTML =
+        '<div><strong>Sorteio salvo disponível:</strong> último salvo em ' + (ult.dataFormatada || '') + ' (' + total + ' no histórico)</div>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="abrirUltimoSorteioSalvo()">Abrir Último Sorteio</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-tela="historico">Ver Histórico</button>' +
+        '</div>';
+    }
+  }
+}
+
+/**
+ * Renderiza a tela dedicada de "Sorteios Salvos" (#v-historico)
+ */
+function renderizarHistoricoSorteios() {
+  var container = document.getElementById("lista-sorteios-salvos");
+  if (!container) return;
+
+  var historico = carregarHistoricoSorteios();
+  atualizarAtalhosHistorico();
+
+  if (historico.length === 0) {
+    container.innerHTML =
+      '<div class="hist-empty-box">' +
+        '<h4>Nenhum sorteio salvo ainda</h4>' +
+        '<p>Faça um sorteio e clique no botão <strong>Salvar Sorteio</strong> para poder reabrir os times a qualquer momento, mesmo após sair ou reiniciar o site.</p>' +
+        '<button type="button" class="btn btn-primary" data-tela="setup">Ir para Sortear Baba</button>' +
+      '</div>';
+    return;
+  }
+
+  var html = "";
+  historico.forEach(function(reg, idx) {
+    var res = reg.resultado || {};
+    var times = res.times || [];
+    var diffGeral = Number(res.diferencaOVR !== undefined ? res.diferencaOVR : (res.equilibrio ? res.equilibrio.diferencaGeral : 0)).toFixed(2);
+    var totalAtletas = times.reduce(function(acc, t) {
+      return acc + (t.jogadores || t.titulares || []).length + (t.reservas || []).length;
+    }, 0);
+
+    var timesHtml = times.map(function(t) {
+      var media = t.mediaOVR !== undefined ? t.mediaOVR : (t.mediaGeral !== undefined ? t.mediaGeral : 0);
+      var titulares = (t.jogadores || t.titulares || []).map(function(a) {
+        return '[' + (a.papel || a.posicao) + '] ' + a.nome;
+      });
+      var reservas = (t.reservas || []).map(function(r) {
+        return '[' + (r.papel || r.posicao) + '] ' + r.nome;
+      });
+      return '<div class="hist-mini-team">' +
+        '<div class="hist-mini-team-head"><strong>' + t.nome + '</strong><span>' + media + ' OVR</span></div>' +
+        '<div class="hist-mini-team-list">' + titulares.join('<br>') + '</div>' +
+        (reservas.length > 0 ? '<div class="hist-mini-team-res"><em>Reservas:</em><br>' + reservas.join('<br>') + '</div>' : '') +
+      '</div>';
+    }).join("");
+
+    html +=
+      '<div class="hist-card">' +
+        '<div class="hist-card-head">' +
+          '<div>' +
+            '<div class="hist-card-title">' +
+              (idx === 0 ? '<span class="hist-badge-latest">Mais Recente</span> ' : '') +
+              'Sorteio de ' + (reg.dataFormatada || 'Data registrada') +
+            '</div>' +
+            '<div class="hist-card-meta">' +
+              times.length + ' Times &bull; ' + totalAtletas + ' Atletas &bull; Diferença: ' + diffGeral + ' OVR' +
+              (reg.babaId ? ' &bull; Sincronizado no MySQL #' + reg.babaId : ' &bull; Salvo no navegador') +
+            '</div>' +
+          '</div>' +
+          '<div class="hist-card-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="abrirSorteioSalvo(\'' + reg.id + '\')">Abrir no Campo</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="compartilharSorteioSalvo(\'' + reg.id + '\')">WhatsApp</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="excluirSorteioSalvo(\'' + reg.id + '\')">Excluir</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hist-mini-teams-grid">' + timesHtml + '</div>' +
+      '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+/**
+ * Reabre um sorteio salvo na tela completa de resultados e campo tático 1-2-2-1
+ */
+window.abrirSorteioSalvo = function(id) {
+  var historico = carregarHistoricoSorteios();
+  var reg = historico.find(function(item) { return String(item.id) === String(id); });
+  if (!reg || !reg.resultado) {
+    notify("Sorteio salvo não encontrado.");
+    return;
+  }
+
+  var hidratado = hidratarSorteioSalvo(reg.resultado, reg.partidas);
+  resultadoAtual = hidratado.resultado;
+  partidasAtuais = hidratado.partidas;
+  timeAtivoCampo = 0;
+  rodadaAtivaCampo = 0;
+  sorteioAtualUid = reg.id;
+  sorteioAtualDataSalvo = reg.dataFormatada || "";
+
+  renderizarResultados();
+  irPara("resultado");
+  notify("Sorteio de " + (reg.dataFormatada || "histórico") + " carregado!");
+};
+
+window.abrirUltimoSorteioSalvo = function() {
+  var historico = carregarHistoricoSorteios();
+  if (historico.length === 0) {
+    notify("Nenhum sorteio salvo encontrado.");
+    return;
+  }
+  window.abrirSorteioSalvo(historico[0].id);
+};
+
+window.compartilharSorteioSalvo = function(id) {
+  var historico = carregarHistoricoSorteios();
+  var reg = historico.find(function(item) { return String(item.id) === String(id); });
+  if (!reg || !reg.resultado) {
+    notify("Sorteio salvo não encontrado.");
+    return;
+  }
+  var hidratado = hidratarSorteioSalvo(reg.resultado, reg.partidas);
+  resultadoAtual = hidratado.resultado;
+  partidasAtuais = hidratado.partidas;
+  compartilharWhatsApp();
+};
+
+window.excluirSorteioSalvo = function(id) {
+  if (!confirm("Deseja remover este sorteio do histórico salvo?")) return;
+  var historico = carregarHistoricoSorteios();
+  var alvo = historico.find(function(item) { return String(item.id) === String(id); });
+  var restante = historico.filter(function(item) { return String(item.id) !== String(id); });
+  guardarHistoricoSorteios(restante);
+
+  if (alvo && alvo.babaId && typeof fetch === "function") {
+    fetch("api/baba.php?id=" + encodeURIComponent(alvo.babaId), { method: "DELETE" }).catch(function() {});
+  }
+
+  renderizarHistoricoSorteios();
+  atualizarAtalhosHistorico();
+  notify("Sorteio removido do histórico.");
+};
+
+/**
+ * Salva o sorteio atual de forma persistente (LocalStorage + MySQL api/baba.php)
+ * e atualiza contadores de rodízio dos atletas
  */
 function fecharBabaAtual() {
-  if (!resultadoAtual) {
-    alert("Nenhum sorteio ativo para encerrar.");
+  if (!resultadoAtual || !resultadoAtual.times || resultadoAtual.times.length === 0) {
+    notify("Nenhum sorteio ativo para salvar.");
     return;
   }
 
-  if (!confirm("Deseja encerrar o baba de hoje? O sistema irá contabilizar quem agarrou no gol, quem jogou e salvar o histórico.")) {
+  var historico = carregarHistoricoSorteios();
+  var uid = sorteioAtualUid || ("sorteio_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+  sorteioAtualUid = uid;
+
+  var existenteIdx = historico.findIndex(function(item) { return String(item.id) === String(uid); });
+  if (existenteIdx !== -1) {
+    sorteioAtualDataSalvo = historico[existenteIdx].dataFormatada;
+    feedbackBotaoTemporario("btn-fechar-baba", "Sorteio Já Salvo!");
+    notify("Este sorteio já está salvo em 'Sorteios Salvos'!");
     return;
   }
 
-  var elencoCompleto = carregarJogadores();
-  var elencoAtualizado = Sorteio.fecharBaba(elencoCompleto, resultadoAtual, partidasAtuais);
+  var agora = new Date();
+  var dataFormatada = formatarDataHoraBR(agora);
+  var elencoAtualizado = [];
 
-  guardarJogadores(elencoAtualizado);
+  try {
+    var elencoCompleto = carregarJogadores();
+    elencoAtualizado = Sorteio.fecharBaba(elencoCompleto, resultadoAtual, partidasAtuais);
+    guardarJogadores(elencoAtualizado);
+  } catch (e) {
+    console.warn("Aviso ao atualizar contadores do elenco:", e);
+  }
 
-  // Envia histórico para a API do PHP caso disponível
+  var snapshotResultado = limparSnapshotResultado(resultadoAtual);
+  var snapshotPartidas = limparSnapshotPartidas(partidasAtuais);
+
+  var registro = {
+    id: uid,
+    babaId: null,
+    dataIso: agora.toISOString(),
+    dataFormatada: dataFormatada,
+    resultado: snapshotResultado,
+    partidas: snapshotPartidas
+  };
+
+  historico.unshift(registro);
+  var salvouLocal = guardarHistoricoSorteios(historico);
+  sorteioAtualDataSalvo = dataFormatada;
+
+  feedbackBotaoTemporario("btn-fechar-baba", "Sorteio Salvo!");
+  if (salvouLocal) {
+    notify("Sorteio salvo com sucesso! Acesse em 'Sorteios Salvos' mesmo após reiniciar o site.");
+  } else {
+    notify("Salvando sorteio no banco de dados...");
+  }
+
+  renderizarResultados();
+  renderizarPresenca();
+  atualizarDashboard();
+  atualizarAtalhosHistorico();
+  renderizarHistoricoSorteios();
+
+  // Persiste também no banco MySQL via PHP (quando ativo)
   try {
     fetch("api/baba.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        data: new Date().toISOString(),
-        resultado: resultadoAtual,
-        partidas: partidasAtuais
+        data: agora.toISOString(),
+        resultado: snapshotResultado,
+        partidas: snapshotPartidas,
+        elencoAtualizado: elencoAtualizado.map(function(j) {
+          return {
+            id: j.id,
+            jogosForaSeguidos: j.jogosForaSeguidos || 0,
+            vezesNoGol: j.vezesNoGol || 0
+          };
+        })
       })
-    }).catch(function() {});
+    })
+    .then(function(resp) {
+      return resp.json().catch(function() { return null; });
+    })
+    .then(function(dados) {
+      if (dados && dados.status === "sucesso" && dados.babaId) {
+        var listaAtual = carregarHistoricoSorteios();
+        var item = listaAtual.find(function(r) { return String(r.id) === String(uid); });
+        if (item) {
+          item.babaId = Number(dados.babaId);
+          guardarHistoricoSorteios(listaAtual);
+          renderizarHistoricoSorteios();
+          atualizarAtalhosHistorico();
+        }
+        if (!salvouLocal) {
+          notify("Sorteio salvo no banco de dados com sucesso!");
+        }
+      } else if (dados && dados.status === "erro") {
+        console.error("Erro ao salvar sorteio no MySQL:", dados.mensagem);
+        if (!salvouLocal) {
+          notify("Erro ao salvar sorteio: " + dados.mensagem);
+        }
+      }
+    })
+    .catch(function(err) {
+      console.warn("Aviso na sincronização com api/baba.php:", err);
+    });
   } catch (e) {}
-
-  notify("Baba encerrado e histórico de partidas registrado com sucesso!");
-  renderizarPresenca();
-  atualizarDashboard();
 }
 
 /**

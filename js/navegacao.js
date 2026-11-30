@@ -24,9 +24,19 @@ function irPara(tela) {
   }
 
   // Atualiza dados se necessário
-  if (tela === "inicio") atualizarDashboard();
+  if (tela === "inicio") {
+    atualizarDashboard();
+    if (typeof atualizarAtalhosHistorico === "function") atualizarAtalhosHistorico();
+  }
   if (tela === "elenco") renderizarCartas();
-  if (tela === "setup") renderizarPresenca();
+  if (tela === "setup") {
+    renderizarPresenca();
+    if (typeof atualizarAtalhosHistorico === "function") atualizarAtalhosHistorico();
+  }
+  if (tela === "historico") {
+    if (typeof renderizarHistoricoSorteios === "function") renderizarHistoricoSorteios();
+    if (typeof sincronizarHistoricoComServidor === "function") sincronizarHistoricoComServidor();
+  }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
