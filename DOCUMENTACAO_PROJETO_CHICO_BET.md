@@ -1,23 +1,28 @@
 # INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DA BAHIA (IFBA)
 ## CAMPUS EUNÁPOLIS
 ### CURSO SUPERIOR DE TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS (ADS) — 4º SEMESTRE
-### DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA O. LINHARES
+### DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA OLIVEIRA LINHARES
 
 ---
 
 <br><br><br>
 
 # DOCUMENTO DE ESPECIFICAÇÃO DE PROJETO DE SOFTWARE
-## SISTEMA CHICO B.E.T — ETAPA FINAL (VERSÃO 3.0)
+## SISTEMA CHICO B.E.T — ETAPA FINAL INTEGRADA (VERSÃO 3.0)
 
 <br><br><br>
 
 **DISCENTES / EQUIPE DE DESENVOLVIMENTO:**
-- **Victor Hugo Santana Sousa** (Estrutura, Integração Full-Stack & API REST)
-- **Paulo Amaral** (Arquitetura da Lógica de Negócio e Algoritmo de Sorteio)
-- **Kauan Bento** (Design UI/UX, Estilização e Cartas FUT)
-- **Francisco António** (Estilização CSS Modular, Documentação & Modelagem)
-- **Yan Lacerda** (Estrutura Semântica, Validações & Documentação)
+- **Victor Hugo Santana Sousa** (Matrícula: `202511240019`) — Estrutura Full-Stack, Algoritmo 2-Opt e API REST
+- **Paulo César Barreto Amaral** (Matrícula: `202411240025`) — Lógica de Goleiros, Fila de Espera e Regras de Negócio
+- **Kauan Bento Cerqueira** (Matrícula: `202511240004`) — Design UI/UX, Campo Tático 1-2-2-1 e Cartas FUT
+- **Francisco Simão Escrita António** (Matrícula: `202511240033`) — Estilização CSS, Revezamento Individual e Dados
+- **Yan Cristiano Oliveira Lacerda** (Matrícula: `202511240020`) — Interatividade DOM, Validações e Controles
+- **Ana Beatriz de Andrade Casiano** (Matrícula: `202511240028`) — Endpoints RESTful PHP e Modelagem SQL
+- **Daniele Soares de Araujo** (Matrícula: `202511240037`) — Persistência de Dados e Validações Back-end
+- **Lucas de Oliveira Figueiredo** (Matrícula: `202511240023`) — Segurança, Sessões e Criptografia Bcrypt
+- **Luís Roberto Barbosa Braga Almeida** (Matrícula: `202511240017`) — Componentes Visuais e Catálogo de Cartas
+- **Ellen Cristina Ferreira Bispo** (Matrícula: `202511240006`) — Feedback do Usuário e Modais de Confirmação
 
 <br><br>
 
@@ -31,12 +36,12 @@
 # FOLHA DE ROSTO
 
 **INSTITUTO FEDERAL DA BAHIA — CAMPUS EUNÁPOLIS**  
-**CURSO DE ANÁLISE E DESENVOLVIMENTO DE SISTEMAS**
+**CURSO SUPERIOR DE TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS**
 
 **TÍTULO:** Especificação Técnica de Requisitos, Arquitetura de Software e Modelagem de Dados do Sistema **Chico B.E.T**  
-**SUBTÍTULO:** Aplicação Web Full-Stack para Balanceamento Tático de Equipes Amadoras e Gestão de Elenco com Cartas Estilo FUT
+**SUBTÍTULO:** Aplicação Web Full-Stack para Balanceamento Tático de Equipes Amadoras, Gestão de Elenco com Cartas Estilo EA Sports FC / FUTBIN e Rodízio Individual Justo
 
-> **Natureza do Trabalho:** Documento de Especificação de Software e Arquitetura de Projeto submetido como requisito de avaliação da disciplina **Programação Web**, ministrada pela **Profª Ana Cristina O. Linhares**, no 4º semestre do curso de ADS do IFBA Campus Eunápolis.
+> **Natureza do Trabalho:** Documento de Especificação de Software, Arquitetura e Engenharia de Aplicação Web submetido como requisito de avaliação da disciplina **Programação Web**, ministrada pela **Profª Ana Cristina Oliveira Linhares**, no 4º semestre do curso superior de ADS do IFBA Campus Eunápolis.
 
 ---
 
@@ -45,31 +50,40 @@
 1. [Introdução e Justificativa](#1-introdução-e-justificativa)
    - 1.1 [Definição do Sistema e Acrônimo B.E.T](#11-definição-do-sistema-e-acrônimo-bet)
    - 1.2 [Contextualização do Problema](#12-contextualização-do-problema)
-   - 1.3 [Objetivos do Projeto](#13-objetivos-do-projeto)
+   - 1.3 [Objetivos do Projeto (Geral e Específicos)](#13-objetivos-do-projeto)
    - 1.4 [Público-Alvo e Atores do Sistema](#14-público-alvo-e-atores-do-sistema)
 2. [Arquitetura de Software e Tecnologias](#2-arquitetura-de-software-e-tecnologias)
    - 2.1 [Padrão Arquitetural em Três Camadas (3-Tier)](#21-padrão-arquitetural-em-três-camadas-3-tier)
    - 2.2 [Stack Tecnológico](#22-stack-tecnológico)
-3. [Levantamento e Especificação de Requisitos](#3-levantamento-e-especificação-de-requisitos)
+3. [Levantamento e Especificação Rigorosa de Requisitos](#3-levantamento-e-especificação-rigorosa-de-requisitos)
    - 3.1 [Requisitos Funcionais (RF)](#31-requisitos-funcionais-rf)
    - 3.2 [Requisitos Não Funcionais (RNF)](#32-requisitos-não-funcionais-rnf)
-4. [Modelagem e Estruturação de Banco de Dados (SQL)](#4-modelagem-e-estruturação-de-banco-de-dados-sql)
-   - 4.1 [Modelo Conceitual e MER](#41-modelo-conceitual-e-mer)
+4. [Modelagem e Estruturação de Banco de Dados Relacional (SQL)](#4-modelagem-e-estruturação-de-banco-de-dados-relacional-sql)
+   - 4.1 [Modelo Conceitual (MER)](#41-modelo-conceitual-mer)
    - 4.2 [Diagrama Entidade-Relacionamento (DER)](#42-diagrama-entidade-relacionamento-der)
-   - 4.3 [Modelo Lógico e Dicionário de Dados](#43-modelo-lógico-e-dicionário-de-dados)
+   - 4.3 [Modelo Lógico e Dicionário de Dados das 6 Tabelas](#43-modelo-lógico-e-dicionário-de-dados-das-6-tabelas)
    - 4.4 [Script DDL (Data Definition Language)](#44-script-ddl-data-definition-language)
-5. [Módulo CRUD e Regras de Negócio](#5-módulo-crud-e-regras-de-negócio)
-   - 5.1 [Operações CRUD Implementadas](#51-operações-crud-implementadas)
-   - 5.2 [Regras de Balanceamento e Rodízio do Baba](#52-regras-de-balanceamento-e-rodízio-do-baba)
-   - 5.3 [Elenco Oficial Integrado da Turma de ADS](#53-elenco-oficial-integrado--turma-de-ads-4º-semestre-e-docente)
-6. [Mecanismos de Validação e Segurança](#6-mecanismos-de-validação-e-segurança)
-   - 6.1 [Autenticação e Controle de Acesso (RBAC)](#61-autenticação-e-controle-de-acesso-rbac)
-   - 6.2 [Criptografia de Senhas](#62-criptografia-de-senhas)
-   - 6.3 [Prevenção contra SQL Injection e Validação Dupla](#63-prevenção-contra-sql-injection-e-validação-dupla)
-7. [Relatório e Casos de Testes de Software](#7-relatório-e-casos-de-testes-de-software)
-8. [Checklist de Usabilidade e Responsividade](#8-checklist-de-usabilidade-e-responsividade)
-9. [Guia de Apresentação Final](#9-guia-de-apresentação-final)
-10. [Conclusão e Trabalhos Futuros](#10-conclusão-e-trabalhos-futuros)
+5. [Lógica de Negócio e Algoritmos do Sorteio Inteligente](#5-lógica-de-negócio-e-algoritmos-do-sorteio-inteligente)
+   - 5.1 [Algoritmo Snake-Draft com Otimização Combinatória 2-Opt Swaps](#51-algoritmo-snake-draft-com-otimização-combinatória-2-opt-swaps)
+   - 5.2 [Formação Tática Oficial da Quadra do IFBA (1-2-2-1) e Vagas Abertas](#52-formação-tática-oficial-da-quadra-do-ifba-1-2-2-1-e-vagas-abertas)
+   - 5.3 [Tratamento Flexível de Goleiros (Três Modos Operacionais)](#53-tratamento-flexível-de-goleiros-três-modos-operacionais)
+   - 5.4 [Motor de Revezamento Individual (Convidado ⇆ Convidado e Convidado ⇆ Fixo)](#54-motor-de-revezamento-individual-convidado--convidado-e-convidado--fixo)
+6. [Elenco Oficial Integrado da Turma de ADS (35 Integrantes)](#6-elenco-oficial-integrado-da-turma-de-ads-35-integrantes)
+7. [Interface Gráfica e Telas Reais do Sistema (Capturas Reais)](#7-interface-gráfica-e-telas-reais-do-sistema-capturas-reais)
+   - 7.1 [Catálogo de Cartas FUT com Ordenação e Estrelas de Drible](#71-catálogo-de-cartas-fut-com-ordenação-e-estrelas-de-drible)
+   - 7.2 [Lista de Presença e Painel de Configuração do Baba](#72-lista-de-presença-e-painel-de-configuração-do-baba)
+   - 7.3 [Prancheta Tática 1-2-2-1 com Slots Ativos e Destaque do Goleiro](#73-prancheta-tática-1-2-2-1-com-slots-ativos-e-destaque-do-goleiro)
+   - 7.4 [Comportamento Tático com Elenco Reduzido (Vagas Abertas Tracejadas)](#74-comportamento-tático-com-elenco-reduzido-vagas-abertas-tracejadas)
+   - 7.5 [Modo Sem Goleiro Fixo (Rodízio Interno no Gol)](#75-modo-sem-goleiro-fixo-rodízio-interno-no-gol)
+   - 7.6 [Cronograma de Partidas do Rodízio com Detalhamento de Trocas](#76-cronograma-de-partidas-do-rodízio-com-detalhamento-de-trocas)
+8. [Mecanismos de Validação, Segurança e Recuperação Local](#8-mecanismos-de-validação-segurança-e-recuperação-local)
+   - 8.1 [Autenticação Bcrypt e Controle de Sessão](#81-autenticação-bcrypt-e-controle-de-sessão)
+   - 8.2 [Proteção contra Injeção SQL via Prepared Statements](#82-proteção-contra-injeção-sql-via-prepared-statements)
+   - 8.3 [Fluxo de Recuperação de Senha com Exibição Local (Ambiente de Testes)](#83-fluxo-de-recuperação-de-senha-com-exibição-local-ambiente-de-testes)
+9. [Relatório e Casos de Testes Automatizados](#9-relatório-e-casos-de-testes-automatizados)
+10. [Checklist de Usabilidade e Acessibilidade](#10-checklist-de-usabilidade-e-acessibilidade)
+11. [Conclusão e Trabalhos Futuros](#11-conclusão-e-trabalhos-futuros)
+12. [Referências Bibliográficas](#12-referências-bibliográficas)
 
 ---
 
@@ -78,148 +92,158 @@
 ## 1. INTRODUÇÃO E JUSTIFICATIVA
 
 ### 1.1 Definição do Sistema e Acrônimo B.E.T
-O sistema desenvolvido denomina-se **Chico B.E.T**, no qual o acrônimo **B.E.T** significa formalmente **Balanceador de Equipes e Torneios** (adotando também no contexto informal esportivo a denominação *Baba Equilibrado e Tático*). 
+O sistema denomina-se formalmente **Chico B.E.T**, no qual o acrônimo **B.E.T** significa **Balanceador de Equipes e Torneios** (adotando também, no jargão esportivo e descontraído dos discentes do IFBA, a denominação afetiva de *Baba Equilibrado e Tático*).
 
-O software foi concebido como uma solução tecnológica completa para planejamento, parametrização atlética e sorteio automatizado de partidas de futebol amador realizadas na quadra poliesportiva do Instituto Federal da Bahia (IFBA), campus Eunápolis.
+O software foi concebido como uma solução tecnológica full-stack de engenharia web voltada ao planejamento atlético, nivelamento de forças por habilidades técnicas e gestão automatizada de partidas de futebol amador na quadra poliesportiva do Instituto Federal de Educação, Ciência e Tecnologia da Bahia (IFBA), campus Eunápolis.
 
 ### 1.2 Contextualização do Problema
-O futebol amador de quadra ou campo (popularmente denominado "baba" no estado da Bahia ou "pelada" em outras regiões) enfrenta tradicionalmente obstáculos organizacionais severos:
-1. **Desigualdade e Desbalanceamento:** A escolha manual e improvisada de equipes quase invariavelmente resulta em "panelas" (times com concentração desproporcional de jogadores com alto rendimento técnico), desmotivando os demais participantes;
-2. **Conflito de Posições:** Jogadores escalados fora de sua aptidão técnica e escassez crônica de goleiros fixos dispostos a atuar debaixo das traves durante toda a sessão;
-3. **Falta de Histórico e Desgaste Social:** Discussões constantes sobre quem deve sair da quadra, excesso de atletas à espera sem critérios objetivos e inexistência de métricas individuais de rendimento.
+O futebol amador praticado em quadras ou campos — culturalmente denominado "baba" na Bahia ou "pelada" em outras regiões do Brasil — padece tradicionalmente de problemas organizacionais crônicos:
+1. **Desbalanceamento e "Panelinhas":** A escolha manual e arbitrária de equipes frequentemente concentra os atletas de maior aptidão em um único time, gerando partidas desiguais e frustração competitiva;
+2. **Escassez e Conflitos na Posição de Goleiro:** A ausência de goleiros fixos dispostos a atuar toda a sessão desencadeia discussões contínuas sobre quem deve assumir as traves;
+3. **Injustiça no Tempo de Quadra:** Atletas reservas frequentemente ficam tempos excessivos sem jogar, ou são trocados sem qualquer equidade entre mensalistas fixos e convidados;
+4. **Ausência de Métricas e Registro:** Inexistência de um histórico lúdico e auditável que registre o desempenho, posições e evolução dos participantes.
 
 ### 1.3 Objetivos do Projeto
-- **Objetivo Geral:** Desenvolver e implantar uma aplicação web full-stack interativa, amigável e responsiva para cadastro do elenco, cálculo matemático de *Overall* (OVR) individual, balanceamento automático de confrontos e controle de rodízio de partidas e reservas.
+- **Objetivo Geral:** Projetar, codificar, testar e implantar uma aplicação web full-stack de alto desempenho para parametrização atlética dos discentes, cálculo matemático de *Overall* (OVR), balanceamento de equipes via algoritmos combinatórios e gerenciamento dinâmico de rodízio de partidas e reservas.
 - **Objetivos Específicos:**
-  - Implementar arquitetura cliente-servidor padronizada com front-end SPA e back-end em PHP com conexão via PDO a banco de dados relacional MySQL;
-  - Modelar banco de dados relacional íntegro com chaves primárias, estrangeiras e auditoria de acessos;
-  - Assegurar conformidade com requisitos de segurança: validação em camadas, autenticação com *hash* criptográfico e proteção contra injeções SQL;
-  - Fornecer interface gamificada inspirada no modo *Ultimate Team* (FUT) da EA Sports.
+  - Implementar uma arquitetura desacoplada em três camadas (Front-end SPA, Back-end REST PHP 8.2 e Banco Relacional MySQL via PDO);
+  - Garantir rigorosa separação e atendimento dos Requisitos Funcionais e Não Funcionais;
+  - Modelar um banco de dados relacional normalizado (3FN) com suporte a transações ACID e logs de segurança;
+  - Desenvolver uma interface interativa rica inspirada no padrão *Ultimate Team* (FUT) da EA Sports, com cartas personalizadas dos 35 membros da turma e campo tático dinâmico 1-2-2-1.
 
 ### 1.4 Público-Alvo e Atores do Sistema
-- **Administrador / Organizador do Baba:** Responsável por realizar login, gerenciar o elenco (CRUD de jogadores), parametrizar atributos, configurar regras de presença, iniciar sorteios e salvar o histórico das partidas.
-- **Atletas / Comunidade Esportiva do IFBA:** Usuários consumidores que consultam o catálogo de cartas, visualizam suas notas técnicas e acompanham a tabela de jogos gerada.
+- **Administrador / Organizador do Baba:** Responsável por autenticar-se, gerenciar o elenco (operações CRUD), lançar atributos técnicos, selecionar os presentes, iniciar o sorteio e salvar as partidas no banco de dados.
+- **Atletas / Comunidade Acadêmica do IFBA:** Usuários que consultam o catálogo de cartas, verificam suas notas de habilidades, acompanham a escalação e visualizam a prancheta de confrontos.
 
 ---
+
+<div style="page-break-after: always;"></div>
 
 ## 2. ARQUITETURA DE SOFTWARE E TECNOLOGIAS
 
 ### 2.1 Padrão Arquitetural em Três Camadas (3-Tier)
-A aplicação adota a consagrada arquitetura em três camadas (Three-Tier Architecture), garantindo desacoplamento entre apresentação, regras de negócio e camada de dados:
+A aplicação adota o modelo clássico de três camadas, proporcionando total independência entre a interface gráfica do cliente, os controladores de regras de negócio em PHP/JavaScript e a camada de persistência relacional:
 
-```
-[ Usuário / Dispositivo Móvel / Desktop ]
-                   │
-                   ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 1. CAMADA DE APRESENTAÇÃO (Front-end SPA)                   │
-│    HTML5 Semântico + CSS3 Modular + JavaScript (ES6)        │
-│    - Renderização de Cartas FUTBIN                          │
-│    - Prancheta Tática 2D de Quadra                          │
-│    - Painel de Gestão e Modais de Login / Cadastro          │
-└──────────────────────────┬──────────────────────────────────┘
-                           │ Requisições Assíncronas (JSON / Fetch API)
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 2. CAMADA DE APLICAÇÃO E SERVIÇOS (Back-end PHP 8.2)        │
-│    - api/auth.php      -> Autenticação, Sessões & Logs      │
-│    - api/jogadores.php -> Endpoints REST para CRUD Elenco   │
-│    - api/baba.php      -> Persistência de Sessões e Rodízio │
-│    - api/db.php        -> Conexão PDO Singleton             │
-└──────────────────────────┬──────────────────────────────────┘
-                           │ Driver PDO (Prepared Statements)
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│ 3. CAMADA DE PERSISTÊNCIA (Banco de Dados SQL)              │
-│    Servidor MySQL / MariaDB (chico_bet)                     │
-│    - Tabelas: usuarios, jogadores, babas, baba_times,        │
-│      baba_partidas, logs_seguranca                          │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph Camada_Apresentacao ["1. Camada de Apresentação (Frontend SPA)"]
+        UI["index.php / index.html (Layout Base)"]
+        UI_CAMPO["js/sorteio-ui.js (Prancheta Tática 1-2-2-1 & Rodízio)"]
+        UI_FUT["js/cartas.js (Catálogo de Cartas & Filtros de Ordenação)"]
+        UI_AUTH["js/auth.js (Modal de Login, Registro e Esqueci Senha)"]
+    end
+
+    subgraph Camada_Negocio ["2. Camada de Domínio e Regras (Core Engine)"]
+        ENGINE["sorteio.js & js/sorteio.js (Motor Snake-Draft, 2-Opt Swaps & Revezamento)"]
+    end
+
+    subgraph Camada_Servicos ["3. Camada de Serviços & Persistência (Backend PHP & MySQL)"]
+        API_AUTH["api/auth.php (Sessões, Bcrypt e Código de Teste Local)"]
+        API_JOG["api/jogadores.php (CRUD RESTful com Fallback)"]
+        API_BABA["api/baba.php (Histórico de Babas em Transações ACID)"]
+        DB["api/db.php (Singleton PDO MySQL na porta 3306)"]
+        MYSQL[(MySQL Database: chico_bet)]
+    end
+
+    UI --> UI_CAMPO
+    UI --> UI_FUT
+    UI --> UI_AUTH
+    UI_CAMPO --> ENGINE
+    UI_AUTH --> API_AUTH
+    UI_FUT --> API_JOG
+    UI_CAMPO --> API_BABA
+    API_AUTH --> DB
+    API_JOG --> DB
+    API_BABA --> DB
+    DB --> MYSQL
 ```
 
 ### 2.2 Stack Tecnológico
-- **Front-end:** HTML5 semântico, CSS3 (com custom properties e arquitetura modular de folhas de estilo), JavaScript Vanilla (orientado a módulos e manipulação ágil do DOM).
-- **Back-end:** PHP 8.2 estruturado em APIs RESTful com padrão JSON nativo.
-- **Banco de Dados:** MySQL 8 / MariaDB com engine InnoDB, codificação `utf8mb4_unicode_ci` e suporte a transações ACID.
-- **Ambiente de Desenvolvimento:** Servidor Apache/MySQL integrado via XAMPP.
+- **Front-end:** HTML5 Semântico, CSS3 Modular (separado em `variaveis.css`, `base.css`, `componentes.css`, `cartas-fut.css`, `sorteio.css` e `responsivo.css`) e JavaScript Vanilla (ES6+) sem dependência de frameworks externos pesados.
+- **Back-end:** PHP 8.2 estruturado em rotas RESTful com retornos em formato JSON padronizado.
+- **Banco de Dados:** MySQL 8.0 / MariaDB rodando na porta padrão `3306` com driver PDO nativo, transações seguras e codificação `utf8mb4_unicode_ci`.
+- **Servidor Web:** Compatível com servidor embutido do PHP (`php -S 127.0.0.1:8080`) e servidores Apache tradicionais (XAMPP).
 
 ---
 
-## 3. LEVANTAMENTO E ESPECIFICAÇÃO DE REQUISITOS
+<div style="page-break-after: always;"></div>
 
-Em estrita consonância com a recomendação da banca avaliadora, os requisitos do sistema foram categorizados separadamente em **Requisitos Funcionais (RF)** e **Requisitos Não Funcionais (RNF)**.
+## 3. LEVANTAMENTO E ESPECIFICAÇÃO RIGOROSA DE REQUISITOS
+
+Em estrito atendimento à orientação da docente avaliadora, os requisitos foram categorizados separadamente em **Requisitos Funcionais (RF)** e **Requisitos Não Funcionais (RNF)**.
 
 ### 3.1 Requisitos Funcionais (RF)
 
-| Identificador | Nome do Requisito | Descrição Detalhada | Prioridade |
-| :--- | :--- | :--- | :--- |
-| **RF01** | Gestão de Elenco (CRUD) | O sistema deve permitir criar, consultar, atualizar e excluir atletas, incluindo dados biográficos (nome, apelido, cidade de origem, país, time) e operacionais (categoria, perna dominante, foto). | **Essencial** |
-| **RF02** | Parametrização de Atributos | O sistema deve permitir a atribuição de notas de 30 a 99 em seis atributos técnicos: Ritmo (RIT), Finalização (FIN), Passe (PAS), Drible (DRI), Defesa (DEF) e Físico (FIS). | **Essencial** |
-| **RF03** | Cálculo Automático de Overall (OVR) | O sistema deve calcular automaticamente a nota geral (OVR) do atleta, aplicando pesos específicos de acordo com a posição principal cadastrada (GOL, ZAG, ALA, MEI, ATA). | **Essencial** |
-| **RF04** | Suporte a Posição Secundária | O sistema deve permitir que o atleta possua uma segunda posição cadastrada para melhor flexibilidade tática no algoritmo de balanceamento. | **Importante** |
-| **RF05** | Seleção e Confirmação de Presença | O administrador deve poder marcar/desmarcar a presença de atletas antes de cada baba através de controles interativos (*checkboxes*). | **Essencial** |
-| **RF06** | Sorteio e Balanceamento por OVR | O sistema deve distribuir os atletas confirmados em equipes equilibradas, respeitando o número de times escolhido, minimizando a diferença de média de OVR geral e de titulares. | **Essencial** |
-| **RF07** | Gestão Flexível de Goleiros | O sorteio deve admitir 3 modalidades: goleiros fixos inscritos (`com`), revezamento sorteado no time (`sem-rodizio`) e utilização de goleiros de fora convidados (`sem-externo`). | **Importante** |
-| **RF08** | Geração de Rodízio de Partidas | O sistema deve computar a grade de confrontos sequenciais da sessão, garantindo tempo de descanso equitativo entre os times. | **Importante** |
-| **RF09** | Autenticação de Usuários | O sistema deve fornecer tela de login e cadastro de contas com controle de sessão ativa e autorização de operações administrativas. | **Essencial** |
-| **RF10** | Histórico de Babas Realizados | O sistema deve salvar no banco de dados o registro de cada edição de baba, incluindo data, times formados, médias atingidas e partidas disputadas. | **Desejável** |
+| ID | Nome do Requisito | Descrição Detalhada da Funcionalidade | Prioridade |
+| :---: | :--- | :--- | :---: |
+| **RF01** | Gestão de Elenco (CRUD) | O sistema deve permitir o cadastro, consulta, edição e exclusão de atletas contendo nome, apelido, posição principal, secundária, perna dominante, categoria (mensalista/convidado), origem e foto. | **Essencial** |
+| **RF02** | Parametrização de Atributos | O sistema deve disponibilizar 6 atributos técnicos (Ritmo, Drible, Finalização, Defesa, Passe e Físico) graduados de 30 a 99 pontos. | **Essencial** |
+| **RF03** | Cálculo Automático de Overall (OVR) | O sistema deve calcular matematicamente a pontuação geral do atleta mediante média ponderada dependente de sua posição tática primária. | **Essencial** |
+| **RF04** | Formação Tática Oficial 1-2-2-1 | O sistema deve posicionar os atletas em quadra rigorosamente na formação 1-2-2-1 (1 Goleiro, 2 Zagueiros, 2 Alas e 1 Centroavante). | **Essencial** |
+| **RF05** | Preservação Visual de Vagas Abertas | Quando o time atuar com elenco reduzido (menos de 6 atletas), o campo tático deve manter a estrutura 1-2-2-1 exibindo círculos tracejados de vaga aberta (ex: `Vago ALA`). | **Essencial** |
+| **RF06** | Sorteio Balanceado (Snake-Draft e 2-Opt) | O algoritmo deve sortear equipes com discrepância de OVR inferior a 1.0 ponto entre os times formados. | **Essencial** |
+| **RF07** | Três Modalidades de Goleiros | Suportar três modos operacionais: com goleiro fixo cadastrado (`com`), rodízio interno de goleiro no time (`sem-rodizio`) e utilização de goleiro externo convidado (`sem-externo`). | **Importante** |
+| **RF08** | Motor de Revezamento Individual | O sistema deve calcular as trocas partida a partida seguindo a regra: *"Convidado reveza com convidado; se não houver, com o atleta fixo"*, garantindo que todos revezem. | **Essencial** |
+| **RF09** | Ordenação do Catálogo de Cartas | O catálogo de cartas deve ser ordenado por padrão pelo maior OVR e disponibilizar seletor com opções de ordenação (Menor OVR, A-Z, Z-A, Fintas/Drible e Posição). | **Importante** |
+| **RF10** | Cálculo Dinâmico de Estrelas de Drible | As cartas devem calcular dinamicamente de 1★ a 5★ o nível de fintas/drible com base no atributo DRI do atleta, exibindo tooltip explicativo. | **Importante** |
+| **RF11** | Autenticação e Controle de Acesso | O sistema deve fornecer formulários de login e cadastro com senha criptografada e controle de perfil de usuário. | **Essencial** |
+| **RF12** | Histórico Persistente de Babas | O sistema deve registrar no banco de dados relacional as sessões de baba encerradas, seus times e as partidas com transações atômicas ACID. | **Importante** |
 
 ### 3.2 Requisitos Não Funcionais (RNF)
 
-| Identificador | Categoria | Descrição do Critério de Qualidade | Métrica de Aceitação |
-| :--- | :--- | :--- | :--- |
-| **RNF01** | **Usabilidade & Responsividade** | A interface gráfica do usuário deve ser totalmente responsiva (design fluido), adaptando-se confortavelmente a telas de smartphones (360px+), tablets e monitores desktop. | Renderização correta em resoluções de 360px a 1920px sem quebra de leiaute. |
-| **RNF02** | **Desempenho** | O processamento do algoritmo heurístico de sorteio e retorno das consultas SQL da API REST deve ser quase instantâneo. | Tempo de resposta inferior a 500ms para até 60 atletas cadastrados. |
-| **RNF03** | **Segurança de Acesso** | Nenhuma senha de usuário pode ser armazenada em texto plano. As rotas devem validar autorização e filtrar entradas contra ataques de injeção. | Armazenamento de credenciais exclusivamente via algoritmo BCRYPT (`password_hash`). |
-| **RNF04** | **Confiabilidade e Persistência** | O sistema deve utilizar transações no banco de dados SQL (ACID) para inserção de babas e elencos, prevenindo inconsistência em caso de falha de conexão. | *Rollback* automático em caso de erro na transação PDO. |
-| **RNF05** | **Compatibilidade e Padrões Web** | A aplicação deve funcionar nos principais navegadores modernos (Google Chrome, Mozilla Firefox, Microsoft Edge e Safari) em conformidade com os padrões da W3C. | Testes funcionais com 100% de êxito nos navegadores citados. |
-| **RNF06** | **Integridade de Dados** | Todos os formulários devem possuir validação dupla: no front-end (HTML5 e JS) e no back-end (PHP antes da execução SQL). | Rejeição imediata com código HTTP 400/422 para dados vazios ou corrompidos. |
+| ID | Categoria | Critério Técnico de Qualidade e Aceitação | Métrica de Aceitação |
+| :---: | :--- | :--- | :--- |
+| **RNF01** | **Usabilidade e Responsividade** | Leiaute adaptável fluido utilizando CSS Grid e Flexbox, operando sem quebras em dispositivos móveis (360px) até monitores desktop (1920px). | 100% dos elementos visíveis sem barra de rolagem horizontal. |
+| **RNF02** | **Desempenho** | O processamento do algoritmo heurístico do sorteio deve ocorrer em tempo hábil para visualização instantânea. | Tempo de processamento < 250ms para 4 equipes de 6 atletas. |
+| **RNF03** | **Segurança Criptográfica** | Nenhuma senha de usuário pode trafegar ou residir em texto puro. Utilização obrigatória de hash Bcrypt com salt nativo. | Senhas gravadas com `password_hash($senha, PASSWORD_DEFAULT)`. |
+| **RNF04** | **Proteção contra SQL Injection** | Blindagem integral da camada de banco de dados contra injeções de SQL. | 100% das consultas executadas via Prepared Statements PDO com emulação desativada. |
+| **RNF05** | **Integridade Transacional (ACID)** | A persistência de sessões de baba com múltiplos times e partidas deve ser atômica. | Execução via `beginTransaction` com `rollBack` automático em falhas. |
+| **RNF06** | **Compatibilidade de Padrões** | O módulo de cálculo de sorteio deve ser independente de ambiente (padrão UMD: Node.js e Navegador). | Mesma base de código executável em testes unitários CLI e no cliente SPA. |
+| **RNF07** | **Operação em Ambiente Local** | O fluxo de recuperação de senha deve exibir o código na tela em modo local (localhost) para viabilizar testes sem dependência de SMTP. | Código de 6 dígitos retornado em JSON no payload local. |
 
 ---
 
-## 4. MODELAGEM E ESTRUTURAÇÃO DE BANCO DE DADOS (SQL)
+<div style="page-break-after: always;"></div>
 
-### 4.1 Modelo Conceitual e MER
-No modelo conceitual identificam-se as seguintes entidades fundamentais:
-- **USUARIO:** Representa os operadores do sistema (administradores e organizadores);
-- **JOGADOR:** Representa os atletas integrantes do elenco do IFBA Eunápolis com seus respectivos atributos técnicos e estatísticas acumuladas;
-- **BABA:** Representa uma sessão de jogos realizada na quadra;
-- **BABA_TIME:** Representa cada um dos times formados por um sorteio de baba;
-- **BABA_PARTIDA:** Representa cada confronto individual agendado pelo sistema de rodízio;
-- **LOG_SEGURANCA:** Registra tentativas de login e ocorrências de segurança para auditoria.
+## 4. MODELAGEM E ESTRUTURAÇÃO DE BANCO DE DADOS RELACIONAL (SQL)
+
+### 4.1 Modelo Conceitual (MER)
+O modelo conceitual do banco de dados `chico_bet` estrutura as relações fundamentais do ecossistema do baba amador:
+- Um **USUARIO** autentica-se e pode gerenciar múltiplos **BABAS**;
+- Uma sessão de **BABA** congrega múltiplos **BABA_TIMES** e programa múltiplas **BABA_PARTIDAS**;
+- Cada atleta do elenco reside na tabela mestra **JOGADORES**;
+- Cada evento de autenticação ou tentativa de invasão é registrado na tabela de auditoria **LOGS_SEGURANCA**.
 
 ### 4.2 Diagrama Entidade-Relacionamento (DER)
 
 ```mermaid
 erDiagram
-    USUARIO ||--o{ BABA : "organiza / registra"
-    USUARIO ||--o{ LOG_SEGURANCA : "gera"
-    BABA ||--|{ BABA_TIME : "contém"
-    BABA ||--|{ BABA_PARTIDA : "programa"
+    USUARIOS ||--o{ BABAS : "registra / administra"
+    USUARIOS ||--o{ LOGS_SEGURANCA : "gera auditoria"
+    BABAS ||--|{ BABA_TIMES : "possui"
+    BABAS ||--|{ BABA_PARTIDA : "agenda"
     
-    USUARIO {
+    USUARIOS {
         int id PK
         string nome
-        string email UK
+        string email
         string senha
-        string nivel
-        string status
-        datetime ultimo_acesso
+        enum nivel
+        enum status
+        string codigo_recuperacao
+        datetime codigo_expira_em
         timestamp criado_em
     }
 
-    JOGADOR {
+    JOGADORES {
         string id PK
         string nome
         string apelido
         string posicao
         string posicao_secundaria
-        char perna
-        string status
+        string perna
         string categoria
         string origem
-        string pais
-        string foto
         int rit
         int fin
         int pas
@@ -231,27 +255,25 @@ erDiagram
         int vezes_no_gol
     }
 
-    BABA {
+    BABAS {
         int id PK
         date data_baba
         int num_times
         int tamanho_time
         string modo_goleiro
         decimal diferenca_ovr
-        decimal diferenca_titulares
         int criado_por FK
         timestamp criado_em
     }
 
-    BABA_TIME {
+    BABA_TIMES {
         int id PK
         int baba_id FK
         string nome_time
         decimal media_ovr
         decimal media_titulares
-        string cor_colete
-        text jogadores_json
-        text reservas_json
+        json jogadores_json
+        json reservas_json
     }
 
     BABA_PARTIDA {
@@ -262,10 +284,10 @@ erDiagram
         string time_b
         string goleiro_a
         string goleiro_b
-        text detalhes_json
+        json detalhes_json
     }
 
-    LOG_SEGURANCA {
+    LOGS_SEGURANCA {
         int id PK
         string acao
         string email
@@ -276,308 +298,255 @@ erDiagram
     }
 ```
 
-### 4.3 Modelo Lógico e Dicionário de Dados
-
-#### Tabela 1: `usuarios`
-- `id`: Chave Primária (PK), Inteiro com auto-incremento.
-- `nome`: Nome do usuário (VARCHAR 100), Não nulo.
-- `email`: E-mail único de acesso (VARCHAR 120, UNIQUE), Não nulo.
-- `senha`: Hash criptográfico da senha (VARCHAR 255), Não nulo.
-- `nivel`: Nível de permissão ENUM ('admin', 'organizador', 'espectador'), Padrão: 'admin'.
-- `status`: Estado da conta ENUM ('ativo', 'inativo'), Padrão: 'ativo'.
-- `ultimo_acesso`: Data e hora da última sessão bem-sucedida (DATETIME, NULL).
-- `criado_em` / `atualizado_em`: Marcadores temporais automáticos (TIMESTAMP).
-
-#### Tabela 2: `jogadores`
-- `id`: Chave Primária (PK), Identificador textual alfanumérico (VARCHAR 50).
-- `nome` / `apelido`: Identificação do atleta (VARCHAR 100 / 60), Não nulos.
-- `posicao`: Posição tática primordial ('GOL', 'ZAG', 'ALA', 'MEI', 'ATA').
-- `posicao_secundaria`: Segunda posição opcional (VARCHAR 10, NULL).
-- `perna`: Destreza de membro inferior ('R', 'L', 'LR').
-- `status` / `categoria`: Categoria de participação ('mensalista', 'convidado').
-- `origem` / `pais` / `bandeira` / `time_origem`: Dados de identificação FUTBIN.
-- `rit`, `fin`, `pas`, `dri`, `def`, `fis`: Seis atributos essenciais FIFA (INT 30-99).
-- `ovr`: Média ponderada calculada do atleta (INT 30-99).
-- `jogos_fora_seguidos`: Contador da fila de espera do baba (INT, default 0).
-- `vezes_no_gol`: Contador do rodízio interno de goleiros (INT, default 0).
-
-#### Tabela 3: `babas`
-- `id`: Chave Primária (PK), Inteiro com auto-incremento.
-- `data_baba`: Data de realização do evento (DATE).
-- `num_times`: Quantidade de equipes configuradas (INT, padrão 4).
-- `tamanho_time`: Atletas em quadra por time (INT, padrão 6).
-- `modo_goleiro`: Modalidade escolhida ('com', 'sem-rodizio', 'sem-externo').
-- `diferenca_ovr`: Discrepância máxima entre as médias dos times formados (DECIMAL 4,2).
-- `criado_por`: Chave Estrangeira (FK) referenciando `usuarios.id`.
-
-#### Tabela 4: `baba_times`
-- `id`: Chave Primária (PK), Inteiro.
-- `baba_id`: Chave Estrangeira (FK) referenciando `babas.id` com `ON DELETE CASCADE`.
-- `nome_time`: Título da equipe (VARCHAR 60).
-- `media_ovr` / `media_titulares`: Índices de força do time (DECIMAL 4,2).
-- `jogadores_json` / `reservas_json`: Composição escalada em formato serializado JSON.
-
-#### Tabela 5: `baba_partidas`
-- `id`: Chave Primária (PK), Inteiro.
-- `baba_id`: Chave Estrangeira (FK) referenciando `babas.id` com `ON DELETE CASCADE`.
-- `numero_partida`: Ordem sequencial do jogo no rodízio (INT).
-- `time_a` / `time_b`: Nomes dos times em disputa (VARCHAR 60).
-- `goleiro_a` / `goleiro_b`: Nomes dos goleiros designados para o confronto.
-
-#### Tabela 6: `logs_seguranca`
-- `id`: Chave Primária (PK), Inteiro.
-- `acao`: Tipo de evento ('LOGIN_SUCESSO', 'LOGIN_FALHA', 'CADASTRO_SUCESSO', etc.).
-- `email`: E-mail associado à tentativa (VARCHAR 120).
-- `ip`: Endereço IP do cliente requisitante (VARCHAR 45).
-- `sucesso`: Flag booleana (TINYINT 1).
-- `mensagem`: Descrição do evento de auditoria (VARCHAR 255).
-
-### 4.4 Script DDL (Data Definition Language)
-O arquivo de definição completo e executável encontra-se disponível na raiz do repositório sob o nome [`database.sql`](file:///c:/Users/Técnico/Desktop/chico%20bet/database.sql).
+### 4.3 Modelo Lógico e Dicionário de Dados das 6 Tabelas
+1. **`usuarios`**: Armazena as contas de organizadores com senhas BCRYPT, nível de autorização (`admin`, `organizador`) e campos de recuperação de senha temporária.
+2. **`jogadores`**: Cadastro mestre dos atletas com os 6 atributos FUT (RIT, FIN, PAS, DRI, DEF, FIS), perna dominante, Overalls e contadores de rodízio.
+3. **`babas`**: Registro mestre de cada sessão de sorteio com data, número de equipes e métricas de discrepância de OVR.
+4. **`baba_times`**: Times formados vinculados ao baba pai, contendo composições de quadra e banco serializadas em JSON.
+5. **`baba_partidas`**: Confrontos programados no rodízio com identificação de goleiros e histórico de trocas.
+6. **`logs_seguranca`**: Trilha de auditoria em tempo real gravando IP de origem, data/hora e desfecho das tentativas de acesso.
 
 ---
 
-## 5. MÓDULO CRUD E REGRAS DE NEGÓCIO
+<div style="page-break-after: always;"></div>
 
-### 5.1 Operações CRUD Implementadas
+## 5. LÓGICA DE NEGÓCIO E ALGORITMOS DO SORTEIO INTELIGENTE
 
-| Operação | Função do Sistema | Método HTTP | Endpoint da API | Descrição |
-| :--- | :--- | :--- | :--- | :--- |
-| **Create** | Cadastrar Atleta | `POST` | `/api/jogadores.php` | Recebe dados do formulário, valida preenchimento obrigatório e insere no banco via PDO. |
-| **Read** | Consultar Elenco | `GET` | `/api/jogadores.php` | Retorna lista ordenada de atletas ou registro específico por ID (`?id=...`). |
-| **Update** | Atualizar Atleta | `POST` | `/api/jogadores.php` | Atualiza atributos ou notas de jogador existente identificado por chave primária. |
-| **Delete** | Excluir Atleta | `DELETE` | `/api/jogadores.php?id=...` | Remove com segurança o registro do jogador no banco de dados relacional. |
+### 5.1 Algoritmo Snake-Draft com Otimização Combinatória 2-Opt Swaps
+O algoritmo implementado em [sorteio.js](file:///c:/Users/Técnico/Desktop/chico%20bet/sorteio.js) realiza duas etapas de calibração matemática:
+1. **Snake-Draft Inicial:** Distribui os jogadores ordenados por OVR em zigue-zague entre os baldes de titulares de cada equipe;
+2. **Otimização Local 2-Opt (600 Iterações):** Executa permutações randômicas de pares de jogadores entre equipes distintas, avaliando uma função de custo multiobjetivo:
 
-### 5.2 Regras de Negócio e Algoritmo de Sorteio de Times (`sorteio.js`)
+$$\text{Custo} = 0.6 \times \Delta\text{OVR}_{\text{titulares}} + 0.4 \times \Delta\text{OVR}_{\text{total}} + \text{Penalidade}_{\text{tática}}$$
 
-O módulo central de inteligência esportiva do sistema é responsável pelo balanceamento algorítmico do baba da quadra do IFBA Campus Eunápolis, respeitando as seguintes diretrizes evolutivas:
+Onde a penalidade tática assegura que nenhum time fique desprovido de zagueiros ou atacantes.
 
-#### Comparativo de Evolução Arquitetural
-| Funcionalidade | Implementação Legada (Antes) | Implementação Atual (Chico B.E.T) |
-| :--- | :--- | :--- |
-| **Formato de Equipes** | Formato estático pré-fixado | Quantidade de equipes configurável (3, 4, 5...) |
-| **Papel do Goleiro** | Goleiro fixo obrigatório | 3 modalidades: fixo (`com`), rodízio interno (`sem-rodizio`) ou de fora (`sem-externo`) |
-| **Aptidão de Posição** | 1 posição rígida por jogador | Posição principal e secundária com flexibilidade tática |
-| **Excedente de Atletas**| Sem tratamento para excesso | Limite de 24 em quadra; excedente distribuído como reservas ou fila |
-| **Sistema de Partidas** | Sem ordenação estruturada | Rodízio inteligente de times inteiros (*fair play* garantido) |
+### 5.2 Formação Tática Oficial da Quadra do IFBA (1-2-2-1) e Vagas Abertas
+A formação oficial é rigorosamente constituída por 6 slots táticos:
+- **1 GOL:** `pos-gol` (Base do gol, destacado com moldura dourada);
+- **2 ZAG:** `pos-zag-e` e `pos-zag-d` (Linha defensiva);
+- **2 ALA:** `pos-ala-e` e `pos-ala-d` (Transição pelas beiradas);
+- **1 ATA:** `pos-ata` (Comando ofensivo centralizado).
 
----
+Quando uma equipe possui menos de 6 atletas em quadra (por exemplo, 4 ou 5 atletas em sorteios de contingente reduzido), a aplicação **mantém a estrutura tática completa** e desenha nos postos faltantes **slots tracejados de vaga aberta** (`.slot-photo.empty`), exibindo o nome da posição no centro (ex.: `ALA`) e a etiqueta inferior `Vago ALA`.
 
-#### As 6 Regras Fundamentais do Algoritmo
+### 5.3 Tratamento Flexível de Goleiros (Três Modos Operacionais)
+- **Modo Com Goleiro Fixo (`com`):** Aloca 1 goleiro natural do elenco por time. Excedentes com posição secundária de linha atuam na linha;
+- **Modo Sem Goleiro Fixo (`sem-rodizio`):** O gol é revezado ciclicamente entre todos os jogadores de linha do próprio time a cada partida;
+- **Modo Goleiro Externo (`sem-externo`):** O gol é confiado a goleiros convidados de fora da turma, deixando todos os atletas do elenco livres para atuar na linha.
 
-1. **Quantidade de Times e Limite de 24 Atletas:**
-   - O organizador seleciona o número desejado de times (`numTimes`).
-   - Com **24 ou mais atletas confirmados**, o sistema estrutura rigorosamente **4 equipes de 6 jogadores** (limite de segurança e capacidade da quadra poliesportiva).
-   - Com contingente inferior à capacidade nominal, os times são formados proporcionalmente com alertas visuais informativos.
-
-2. **Equilíbrio Matemático por Overall (OVR):**
-   - Os jogadores são inicialmente distribuídos através do método de serpente (*Snake Draft*, do melhor atleta ao de menor pontuação e de volta), seguido por um algoritmo de otimização combinatória local que efetua trocas de pares de jogadores entre os times até minimizar a variância das médias de OVR.
-   - O equilíbrio é monitorado tanto na equipe completa (titulares + reservas) quanto isoladamente entre os titulares de linha.
-   - O valor de OVR atua exclusivamente como métrica de nivelamento de força das equipes, jamais conferindo privilégio ou prioridade arbitrária na ocupação de posições táticas.
-
-3. **Posição Principal, Secundária e Formação Tática Oficial (1-2-2-1):**
-   - A formação tática padrão da quadra do IFBA (6 atletas por equipe: 1 goleiro + 5 de linha) é rigorosamente composta por:
-     - **1 Goleiro (GOL):** Atua centralizado dentro da área de meta;
-     - **2 Zagueiros (ZAG):** Zagueiro Esquerdo (`pos-zag-e`) e Zagueiro Direito (`pos-zag-d`) na cobertura defensiva;
-     - **2 Alas (ALA):** Ala Esquerdo (`pos-ala-e`) e Ala Direito (`pos-ala-d`), responsáveis pela transição pelas pontas (ocupados por especialistas de ala, meio-campistas de ligação ou atacantes de beirada);
-     - **1 Centroavante / Atacante (ATA):** Centralizado no comando ofensivo (`pos-ata`).
-   - Cada atleta dispõe de uma posição primordial (`posicao`) e uma segunda opção opcional (`posicaoSecundaria`). O algoritmo aloca o atleta prioritariamente na posição principal; na impossibilidade de vaga correspondente, aloca na secundária; apenas em último caso aloca fora de posição.
-
-4. **Três Modos de Gestão de Goleiro:**
-
-| Modo (`modoGoleiro`) | Mecânica de Funcionamento |
-| :--- | :--- |
-| `'com'` | Um goleiro de ofício por equipe (1 goleiro fixo + 5 jogadores de linha). |
-| `'sem-rodizio'` | Sem goleiro fixo: o goleiro é **sorteado entre os próprios jogadores da equipe**, em ciclo fechado (cada um atua uma partida antes de repetir). |
-| `'sem-externo'` | Sem goleiro fixo: **um atleta convidado/de fora agarra**; a equipe atua com 5 na linha + o goleiro externo, e eventuais excedentes vão para o banco de reservas. |
-
-- *Tratamento de Exceções:* Pessoas de fora capacitadas para o gol (`goleirosDeFora`) têm prioridade sobre o sorteio no time. Havendo mais goleiros do que equipes, o excedente atua na linha (priorizando quem tem posição secundária definida).
-
-5. **Distribuição do Excedente (Reservas vs Fila de Espera):**
-   - Opção `'reservas'`: Quem excede o limite de titulares torna-se **reserva de uma equipe**, sendo inserido no balanceamento global do time para revezamento contínuo.
-   - Opção `'fila'`: O excedente é direcionado para uma **fila de espera**, na qual atletas que ficaram de fora na rodada anterior ganham prioridade absoluta no baba subsequente.
-
-6. **Rodízio Contínuo de Equipes:**
-   - O sistema programa a sequência de partidas assegurando que equipes em descanso entrem na ordem de maior tempo ocioso.
-   - Com 4 ou 5 times, **nenhuma equipe disputa duas partidas consecutivas**. Com 3 times, a repetição necessária é calculada e sinalizada no relatório.
+### 5.4 Motor de Revezamento Individual
+O motor calcula as substituições rodada a rodada respeitando a regra de ouro:
+> *"Atleta convidado no banco de reservas reveza obrigatoriamente com outro atleta convidado em quadra. Caso não haja outro convidado no time, o revezamento é realizado com atleta fixo."*
 
 ---
 
-### 5.3 Parâmetros e Estrutura de Retorno do Sorteio
+<div style="page-break-after: always;"></div>
 
-#### Parâmetros de Configuração (`config`)
-- `numTimes` (padrão: `4`): Quantidade de equipes almejada;
-- `tamanhoTime` (padrão: `6`): Atletas em quadra por time (goleiro incluso);
-- `limiteJogadores` (padrão: `24`): Teto máximo de atletas em quadra;
-- `excedente` (padrão: `'reservas'`): Modalidade de excedente (`'reservas'` ou `'fila'`);
-- `modoGoleiro` (padrão: `'com'`): `'com'`, `'sem-rodizio'` ou `'sem-externo'`;
-- `goleirosDeFora` (padrão: `[]`): Lista de goleiros convidados externos;
-- `pesoPosicao` (padrão: `0.25`): Fator de ponderação tática frente ao OVR;
-- `seed`: Semente opcional para reprodutibilidade matemática em testes unitários.
+## 6. ELENCO OFICIAL INTEGRADO DA TURMA DE ADS (35 INTEGRANTES)
 
-#### Objeto de Retorno (`resultado`)
-- `times`: Array com as equipes geradas, contendo `nome`, `mediaOVR`, `mediaTitulares`, `goleiro`, `jogadores` e `reservas`;
-- `espera`: Relação de atletas na fila de espera (quando `excedente: 'fila'`);
-- `diferencaOVR`: Discrepância calculada entre a maior e a menor média das equipes completas;
-- `diferencaTitulares`: Discrepância calculada entre os titulares;
-- `avisos`: Alertas contextuais exibidos na tela para os organizadores.
+O elenco do sistema reflete fielmente os 34 discentes matriculados no 4º semestre de ADS do IFBA Campus Eunápolis, acrescidos da docente avaliadora como Cartão Especial de Diretoria Técnica:
 
-### 5.3 Elenco Oficial Integrado — Turma de ADS (4º Semestre) e Docente
-
-Em atendimento ao levantamento nominal da turma no SUAP do IFBA Campus Eunápolis, o sistema realizou o expurgo de registros fictícios genéricos e o cadastramento integral dos 34 discentes da turma e da docente avaliadora (como Cartão de Honra/Diretoria Técnica), estruturados de forma profissional, balanceada e descontraída (*resenha esportiva*):
-
-| Nº | Matrícula | Nome Completo Oficial | Apelido (Resenha) | Pos. Princ. | Pos. Sec. | Perna | OVR | Origem |
-| :---: | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | `202511240019` | Victor Hugo Santana Sousa | Victor | MEI | ALA | R | 77 | Porto Seguro / IFBA |
-| 2 | `202411240025` | Paulo César Barreto Amaral | Capitão Paulo | GOL | ZAG | R | 78 | Eunápolis / IFBA |
-| 3 | `202511240004` | Kauan Bento Cerqueira | Bento | ATA | ALA | L | 81 | Eunápolis / IFBA |
-| 4 | `202511240033` | Francisco Simão Escrita António | Chico Muralha | ZAG | MEI | R | 78 | Luanda / Angola |
-| 5 | `202511240020` | Yan Cristiano Oliveira Lacerda | Yan Flecha | ALA | MEI | LR | 75 | Eunápolis / IFBA |
-| 6 | `202511240009` | Ícaro Rodrigues Pacheco | Muralha Ícaro | GOL | ZAG | L | 76 | Eunápolis / IFBA |
-| 7 | `202511240011` | Jhon Abner Santos Almeida | Luva de Ouro Abner | GOL | ZAG | R | 75 | Eunápolis / IFBA |
-| 8 | `202511240007` | Daniel da Silva Souza | Gato Daniel | GOL | ALA | R | 74 | Eunápolis / IFBA |
-| 9 | `202211240002` | Alaine Santos da Silva | Alaine Turbina | ALA | MEI | R | 73 | Eunápolis / IFBA |
-| 10 | `202511240001` | Alejandro de Lima Costa | Alejandro Raio | ALA | ATA | L | 74 | Eunápolis / IFBA |
-| 11 | `202511240028` | Ana Beatriz de Andrade Casiano | Bia Domínio | MEI | ALA | R | 74 | Porto Seguro / IFBA |
-| 12 | `202511240037` | Daniele Soares de Araujo | Dani Caneta | ALA | ATA | R | 73 | Itabela / IFBA |
-| 13 | `202511240025` | Eduardo Moreira Santos Barreto | Dudu Seguro | ZAG | ALA | R | 73 | Eunápolis / IFBA |
-| 14 | `202511240006` | Ellen Cristina Ferreira Bispo | Ellen Goleadora | ATA | ALA | R | 76 | Eunápolis / IFBA |
-| 15 | `202511240030` | Guilherme Pereira Coelho | Coelho da Zaga | ZAG | MEI | R | 74 | Eunápolis / IFBA |
-| 16 | `202511240008` | Ian Marcos Rocha Santos | Ian Visão | MEI | ALA | R | 74 | Eunápolis / IFBA |
-| 17 | `202511240036` | Isaac Carvalho Paternostro | Isaac Maestro | MEI | ATA | R | 76 | Porto Seguro / IFBA |
-| 18 | `202411240024` | Jefferson Conceição dos Santos | Jeff Cadência | MEI | ZAG | R | 73 | Eunápolis / IFBA |
-| 19 | `202511240010` | João Batista Vieira Carvalho Júnior | JB Batista | ZAG | MEI | R | 73 | Eunápolis / IFBA |
-| 20 | `202511240012` | João Vitor Souza de Abreu | JV Artilheiro | ATA | MEI | R | 78 | Eunápolis / IFBA |
-| 21 | `202511240024` | Jorvane Pereira dos Santos | Jorvane Motor | MEI | ZAG | R | 73 | Eunápolis / IFBA |
-| 22 | `202511240013` | José Henrique Araújo Ravani | Ravani Tranca | ZAG | ALA | R | 74 | Eunápolis / IFBA |
-| 23 | `202511240032` | Karine Vitoria Rodrigues | Karine Classe | MEI | ALA | R | 73 | Eunápolis / IFBA |
-| 24 | `202511240023` | Lucas de Oliveira Figueiredo | Lucas Fig | ZAG | ALA | R | 75 | Eunápolis / IFBA |
-| 25 | `202511240015` | Lucas Souza Santos | Lucas Souza | ALA | MEI | L | 73 | Eunápolis / IFBA |
-| 26 | `202511240016` | Luis Gustavo Silva Melo | Gustavo Pifador | MEI | ATA | R | 74 | Eunápolis / IFBA |
-| 27 | `202511240017` | Luís Roberto Barbosa Braga Almeida | Roberto Matador | ATA | MEI | R | 78 | Eunápolis / IFBA |
-| 28 | `202411240006` | Marcelo Henrique Noronha Brito | Brito Xerife | ZAG | MEI | R | 75 | Eunápolis / IFBA |
-| 29 | `202511240029` | Marcelo Oliveira Campos | Marcelo Brocador | ATA | ALA | R | 78 | Eunápolis / IFBA |
-| 30 | `202511240027` | Maria Eduarda Lima Silveira | Duda Régua | MEI | ALA | R | 74 | Eunápolis / IFBA |
-| 31 | `202511240021` | Pedro Wandrey Barbosa Xavier | Pedro Bala | ALA | ATA | R | 74 | Eunápolis / IFBA |
-| 32 | `202511240018` | Queteli Tourinho de Oliveira | Queteli Veloz | ALA | MEI | R | 73 | Eunápolis / IFBA |
-| 33 | `202511240038` | Raylla Bianka Ferreira Dias | Raylla Drible | ALA | ATA | L | 74 | Eunápolis / IFBA |
-| 34 | `202511240022` | Ricardo Germano Westfal Souza | Germano Foguete | ATA | MEI | R | 78 | Eunápolis / IFBA |
-| 35 | `DOCENTE-01` | Ana Cristina Oliveira Linhares | Profª Cris Linhares | MEI | ATA | R | 85 | Salvador / Técnica de Honra |
-
-> **Distribuição Tática Garantida:** O elenco conta com **4 goleiros naturais fixos** (Paulo, Ícaro, Jhon Abner e Daniel), assegurando cobertura integral para sorteios de 4 equipes no modo oficial com goleiro, além de 7 zagueiros, 8 alas/laterais, 9 meio-campistas e 6 atacantes.
+| Nº | Nome Oficial do Atleta | Apelido | Pos. | OVR | Pé | Status |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| 1 | Ana Cristina Oliveira Linhares | Profª Cris Linhares | MEI/ATA | 85 | R | Mensalista (Docente) |
+| 2 | Kauan Bento Cerqueira | Bento | ATA/ALA | 81 | L | Mensalista |
+| 3 | Francisco Simão Escrita António | Chico Muralha | ZAG/ALA | 78 | R | Mensalista |
+| 4 | Paulo César Barreto Amaral | Capitão Paulo | GOL/ZAG | 78 | R | Mensalista (Goleiro 1) |
+| 5 | João Vitor Souza de Abreu | JV Artilheiro | ATA/ALA | 78 | R | Mensalista |
+| 6 | Luís Roberto Barbosa Braga Almeida | Roberto Matador | ATA/ALA | 78 | R | Mensalista |
+| 7 | Marcelo Oliveira Campos | Marcelo Brocador | ATA/ALA | 78 | R | Mensalista |
+| 8 | Ricardo Germano Westfal Souza | Germano Foguete | ATA/ALA | 78 | R | Mensalista |
+| 9 | Victor Hugo Santana Sousa | Victor | MEI/ALA | 77 | R | Mensalista |
+| 10 | Ellen Cristina Ferreira Bispo | Ellen Goleadora | ATA/ALA | 76 | R | Mensalista |
+| 11 | Ícaro Rodrigues Pacheco | Muralha Ícaro | GOL/ZAG | 76 | L | Mensalista (Goleiro 2) |
+| 12 | Isaac Carvalho Paternostro | Isaac Maestro | MEI/ALA | 76 | R | Mensalista |
+| 13 | Jhon Abner Santos Almeida | Luva de Ouro Abner | GOL/ZAG | 75 | R | Mensalista (Goleiro 3) |
+| 14 | Lucas de Oliveira Figueiredo | Lucas Fig | ZAG/ALA | 75 | R | Mensalista |
+| 15 | Marcelo Henrique Noronha Brito | Brito Xerife | ZAG/ALA | 75 | R | Mensalista |
+| 16 | Yan Cristiano Oliveira Lacerda | Yan Flecha | ALA/MEI | 75 | LR | Mensalista |
+| 17 | Alejandro de Lima Costa | Alejandro Raio | ALA/ATA | 74 | L | Convidado |
+| 18 | Ana Beatriz de Andrade Casiano | Bia Domínio | MEI/ALA | 74 | R | Mensalista |
+| 19 | Daniel da Silva Souza | Gato Daniel | GOL/ALA | 74 | R | Convidado (Goleiro 4) |
+| 20 | Daniele Soares de Araujo | Dani Caneta | ALA/ATA | 74 | R | Mensalista |
+| 21 | Guilherme Pereira Coelho | Coelho da Zaga | ZAG/ALA | 74 | R | Convidado |
+| 22 | Ian Marcos Rocha Santos | Ian Visão | MEI/ALA | 74 | R | Mensalista |
+| 23 | José Henrique Araújo Ravani | Ravani Tranca | ZAG/ALA | 74 | R | Mensalista |
+| 24 | Luis Gustavo Silva Melo | Gustavo Pifador | ZAG/ALA | 74 | R | Mensalista |
+| 25 | Maria Eduarda Lima Silveira | Duda Régua | ALA/MEI | 74 | R | Mensalista |
+| 26 | Pedro Wandrey Barbosa Xavier | Pedro Bala | ALA/ATA | 74 | R | Mensalista |
+| 27 | Raylla Bianka Ferreira Dias | Raylla Drible | ALA/ATA | 74 | L | Mensalista |
+| 28 | Alaine Santos da Silva | Alaine Turbina | ALA/MEI | 73 | R | Convidado |
+| 29 | Eduardo Moreira Santos Barreto | Dudu Seguro | ZAG/ALA | 73 | R | Convidado |
+| 30 | Jefferson Conceição dos Santos | Jeff Cadência | MEI/ALA | 73 | R | Convidado |
+| 31 | João Batista Vieira Carvalho Júnior | JB Batista | ZAG/ALA | 73 | R | Mensalista |
+| 32 | Jorvane Pereira dos Santos | Jorvane Motor | MEI/ALA | 73 | R | Mensalista |
+| 33 | Karine Vitoria Rodrigues | Karine Classe | MEI/ALA | 73 | R | Convidado |
+| 34 | Lucas Souza Santos | Lucas Souza | ALA/MEI | 73 | L | Mensalista |
+| 35 | Queteli Tourinho de Oliveira | Queteli Veloz | ALA/MEI | 73 | R | Mensalista |
 
 ---
 
-## 6. MECANISMOS DE VALIDAÇÃO E SEGURANÇA
+<div style="page-break-after: always;"></div>
 
-### 6.1 Autenticação e Controle de Acesso (RBAC)
-O sistema introduz controle de sessões nativas PHP com proteção de cookies:
-- Configurações `session.cookie_httponly = 1` e `session.use_only_cookies = 1` ativadas para proteção contra ataques do tipo *Cross-Site Scripting* (XSS);
-- Geração de *token* criptográfico pseudoaleatório de 64 caracteres hexadecimais via `bin2hex(random_bytes(32))`.
+## 7. INTERFACE GRÁFICA E TELAS REAIS DO SISTEMA (CAPTURAS REAIS)
 
-### 6.2 Criptografia de Senhas
-- Todas as senhas cadastradas são processadas por meio da função padrão `password_hash($senha, PASSWORD_DEFAULT)`, gerando hashes BCRYPT de 60 caracteres com custo computacional ajustado e *salt* randômico integrado;
-- A validação de login utiliza `password_verify($senha, $hashBanco)`, impossibilitando ataques de temporização (*timing attacks*).
+As imagens a seguir substituem integralmente os antigos esboços conceituais da Etapa 1, comprovando a implementação funcional, a estética refinada estilo EA Sports FC / FUTBIN e a conformidade técnica da aplicação executada no servidor local:
 
-### 6.3 Prevenção contra SQL Injection e Validação Dupla
-1. **Prepared Statements Obrigatórios:** Toda interação de leitura, escrita, atualização e remoção utiliza consultas parametrizadas do driver PDO (`$pdo->prepare()`), neutralizando injeções SQL;
-2. **Validação no Front-End:** Validação por atributos HTML5 (`required`, `type="email"`, `minlength="6"`) e manipuladores de eventos em `js/auth.js` e `js/cadastro.js`;
-3. **Validação no Back-End:** Checagem estrita de campos em branco, uso de `filter_var(..., FILTER_VALIDATE_EMAIL)` e checagem de integridade contra duplicidade de e-mail (retorno HTTP 409).
+### 7.1 Catálogo de Cartas FUT com Ordenação e Estrelas de Drible
+O catálogo exibe os 35 atletas ordenados por padrão pelo maior Overall (`OVR 85` &rarr; `81` &rarr; `78` ...), munido de seletor dinâmico de ordenação e estrelas calculadas pelo atributo técnico de Drible (DRI):
 
-### 6.4 Fluxo de Recuperação de Senha e Simulação Local (Ambiente de Testes)
-Como o sistema opera em ambiente acadêmico local (localhost sem servidor de e-mail SMTP ativo), a recuperação de senha implementa um mecanismo de **código de segurança de 6 dígitos**:
-- O usuário solicita a recuperação informando seu e-mail cadastrado (`/api/auth.php?action=request_recovery_code`);
-- O sistema gera um código pseudoaleatório criptograficamente seguro via `random_int(100000, 999999)`, persiste no banco na coluna `codigo_recuperacao` com expiração de 15 minutos (`codigo_expira_em`);
-- Para viabilizar os testes locais sem dependência de internet ou servidores de correio, o código é exibido diretamente em um banner de simulação na interface com opção de preenchimento automático;
-- A redefinição (`/api/auth.php?action=reset_password_with_code`) confere o código informado contra o banco, valida a data limite de expiração via SQL (`NOW()`), aplica a criptografia BCRYPT na nova senha e invalida o código utilizado.
+![Catálogo de Cartas FUT com Ordenação](docs/screenshots/01_catalogo_cartas_fut.png)
+*Figura 1 – Catálogo oficial de Cartas FUT com ordenação decrescente por OVR, estrelas dinâmicas de fintas e legenda explicativa.*
 
 ---
 
-## 7. RELATÓRIO E CASOS DE TESTES DE SOFTWARE
+### 7.2 Lista de Presença e Painel de Configuração do Baba
+Painel onde o organizador marca a presença dos atletas, seleciona o número de equipes (2 a 5 times), a modalidade de goleiro e a distribuição de excedentes:
 
-A tabela a seguir apresenta os resultados dos testes automatizados e funcionais realizados sobre a aplicação, em total conformidade com o modelo exigido no roteiro da disciplina:
+![Setup de Presença e Configuração do Baba](docs/screenshots/05_setup_presenca_sorteio.png)
+*Figura 2 – Tela de seleção de atletas confirmados, configuração da modalidade de goleiro e acionamento do algoritmo de sorteio.*
 
-| Caso de Teste | Categoria | Entrada Informada | Resultado Esperado | Status / Resultado |
+---
+
+### 7.3 Prancheta Tática 1-2-2-1 com Slots Ativos e Destaque do Goleiro
+Campo tático oficial do IFBA Eunápolis com a formação estrita 1-2-2-1, moldura dourada no goleiro (`.slot-gk`) e abas interativas de alternância entre as equipes:
+
+![Campo Tático 1-2-2-1 com Goleiro](docs/screenshots/02_campo_tatico_1221.png)
+*Figura 3 – Prancheta tática do Time A estruturada no formato oficial 1-2-2-1 (1 GOL, 2 ZAG, 2 ALA, 1 ATA) sem posições inexistentes.*
+
+---
+
+### 7.4 Comportamento Tático com Elenco Reduzido (Vagas Abertas Tracejadas)
+Demonstração da solução de engenharia para times desfalcados: a formação 1-2-2-1 mantém suas 6 posições fixas, desenhando círculos tracejados elegantes nos postos vazios:
+
+![Campo Tático com Vagas Vazias Tracejadas](docs/screenshots/03_campo_vagas_vazias_5jogadores.png)
+*Figura 4 – Equipe atuando com 5 atletas em quadra: exibição da vaga aberta tracejada com a sigla ALA e a etiqueta 'Vago ALA'.*
+
+---
+
+### 7.5 Modo Sem Goleiro Fixo (Rodízio Interno no Gol)
+Exibição do campo com o banner do rodízio no gol e a escalação do atleta sorteado para atuar debaixo das traves naquela partida específica:
+
+![Campo Tático no Modo Rodízio Interno](docs/screenshots/04_campo_modo_rodizio_goleiro.png)
+*Figura 5 – Campo tático no modo 'sem-rodizio', indicando o rodízio interno de goleiros entre os jogadores da própria equipe.*
+
+---
+
+### 7.6 Cronograma de Partidas do Rodízio com Detalhamento de Trocas
+Grade de confrontos sequenciais da sessão com cards contendo atletas em quadra, atletas no banco e as tags semânticas de substituição:
+
+![Cronograma de Partidas e Revezamento](docs/screenshots/06_cronograma_partidas_rodizio.png)
+*Figura 6 – Cronograma sequencial de jogos gerado pelo motor de rodízio com escalações e tags de trocas de jogadores.*
+
+---
+
+<div style="page-break-after: always;"></div>
+
+## 8. MECANISMOS DE VALIDAÇÃO, SEGURANÇA E RECUPERAÇÃO LOCAL
+
+### 8.1 Autenticação Bcrypt e Controle de Sessão
+- As senhas cadastradas são processadas via `password_hash($senha, PASSWORD_DEFAULT)` gerando hashes BCRYPT de 60 caracteres;
+- As sessões utilizam cookies com flags de segurança `HttpOnly` ativadas para proteção contra ataques XSS;
+- As credenciais de login são validadas de forma segura por `password_verify($senha, $hash)`.
+
+### 8.2 Proteção contra Injeção SQL via Prepared Statements
+Todas as transações de leitura, escrita, atualização e deleção utilizam consultas parametrizadas do driver PDO (`$pdo->prepare()`), com desativação deliberada de prepared statements emulados:
+```php
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+];
+```
+
+### 8.3 Fluxo de Recuperação de Senha com Exibição Local (Ambiente de Testes)
+Para permitir que discentes e avaliadores testem plenamente a recuperação de conta em ambiente local (sem servidor SMTP configurado):
+1. O usuário digita o e-mail cadastrado na aba "Esqueci a Senha";
+2. A API gera um código criptográfico de 6 dígitos via `random_int(100000, 999999)` e registra no MySQL com validade de 15 minutos;
+3. Em ambiente local (`localhost` ou `127.0.0.1`), a API retorna o código diretamente no payload JSON com uma mensagem visual destacada, permitindo testar a redefinição de senha imediatamente;
+4. Ao submeter a nova senha com o código correto, a API valida a expiração via SQL, grava o novo hash Bcrypt e invalida o código utilizado.
+
+---
+
+<div style="page-break-after: always;"></div>
+
+## 9. RELATÓRIO E CASOS DE TESTES AUTOMATIZADOS
+
+A integridade do sistema foi validada por meio de suítes de testes automatizados com **100% de aprovação**:
+
+| Teste | Suíte / Módulo | Entrada / Condição Testada | Resultado Esperado | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **CT-01** | Banco de Dados | Conexão PDO MySQL | Conexão ativa e tabelas acessíveis | ✅ **APROVADO** |
-| **CT-02** | Cadastro | Dados válidos completos | Cadastro realizado com sucesso (201 Created) | ✅ **APROVADO** |
-| **CT-03** | Cadastro | E-mail inválido (`victor_sem_arroba`) | Exibir erro de validação (400 Bad Request) | ✅ **APROVADO** |
-| **CT-04** | Cadastro | E-mail já cadastrado no banco | Bloquear por dados duplicados (409 Conflict) | ✅ **APROVADO** |
-| **CT-05** | Validação | Formulário com campos vazios | Exibir mensagem de campo obrigatório | ✅ **APROVADO** |
-| **CT-06** | Login | Senha correta (`admin123`) | Acesso permitido e sessão iniciada (200 OK) | ✅ **APROVADO** |
-| **CT-07** | Login | Senha incorreta (`senha_errada`) | Acesso negado e falha registrada em log (401) | ✅ **APROVADO** |
-| **CT-08** | CRUD - Create | Inserção de novo atleta no SQL | Registro inserido na tabela `jogadores` | ✅ **APROVADO** |
-| **CT-09** | CRUD - Read | Consulta de atleta por ID | Dados recuperados com atributos formatados | ✅ **APROVADO** |
-| **CT-10** | CRUD - Update | Atualização de notas e apelido | Registro atualizado no banco MySQL | ✅ **APROVADO** |
-| **CT-11** | CRUD - Delete | Exclusão com Modal Profissional | Confirmação em modal estilizado e DELETE SQL | ✅ **APROVADO** |
-| **CT-12** | Sorteio | Algoritmo com 35 atletas | 4 times balanceados (dif. OVR < 0.5) com goleiros | ✅ **APROVADO** |
-| **CT-13** | Redefinição Local | Solicitação de código de 6 dígitos | Código retornado na tela e senha redefinida | ✅ **APROVADO** |
-
-> **Nota:** Todos os testes unitários do back-end foram validados via script automatizado [`teste_api.php`](file:///c:/Users/Técnico/Desktop/chico%20bet/teste_api.php) e os testes de algoritmo via [`teste-sorteio.js`](file:///c:/Users/Técnico/Desktop/chico%20bet/teste-sorteio.js), obtendo **100% de aprovação**.
-
-#### Detalhamento da Suíte de Testes do Algoritmo (`teste-sorteio.js`)
-1. **Goleiros de verdade:** Aloca 1 goleiro natural por time no modo `'com'` *(Aprovado)*;
-2. **Goleiro de fora (com lista):** Times recebem goleiro externo com prioridade *(Aprovado)*;
-3. **Goleiro de fora (sem lista):** Emissão de avisos e sugestões de candidatos *(Aprovado)*;
-4. **Goleiro sorteado no time:** Modo `'sem-rodizio'` organiza revezamento uniforme *(Aprovado)*;
-5. **Limite de 24 com 4 times:** 24+ atletas geram sempre 4 times de 6 *(Aprovado)*;
-6. **Goleiro excedente na linha:** Atleta com posição secundária atua na linha *(Aprovado)*;
-7. **Rodízio com 4 e 5 times:** Nenhuma equipe atua em partidas consecutivas *(Aprovado)*;
-8. **Rodízio com 3 times:** Repetição estritamente controlada com flag `jogamSeguidas` *(Aprovado)*;
-9. **Reservas com quantidades desiguais:** Excedente distribuído com equilíbrio de OVR *(Aprovado)*;
-10. **Fila de espera e contadores:** Atletas fora incrementam `jogosForaSeguidos`; quem joga é zerado *(Aprovado)*;
-11. **Encaixe de posições:** Priorização de posição principal, secundária e improviso como fallback *(Aprovado)*;
-12. **Teste de Estresse (30 sorteios com 28 jogadores):** Pior diferença média no time inteiro de apenas **0.29 OVR** (limite teórico 1.43) e **0.50 OVR** nos titulares (limite teórico 1.33) *(Aprovado)*;
-13. **Revezamento Individual de Atletas (Regra Convidado ⇆ Convidado):** Convidado no banco reveza prioritariamente com outro convidado em quadra; todos os atletas revezam *(Aprovado)*;
-14. **Revezamento com Convidado Solitário (Regra Convidado ⇆ Fixo):** Quando não há outro convidado em quadra, o convidado reveza obrigatoriamente com atleta fixo/mensalista *(Aprovado)*.
+| **CT01** | `teste_api.php` | Conexão PDO MySQL na porta 3306 | Conexão ativa e 6 tabelas acessíveis | ✅ **PASSOU** |
+| **CT02** | `teste_api.php` | Login `admin@chico.bet` + `admin123` | Sessão autenticada (HTTP 200 OK) | ✅ **PASSOU** |
+| **CT03** | `teste_api.php` | Login com senha incorreta | Acesso negado e log registrado (HTTP 401) | ✅ **PASSOU** |
+| **CT04** | `teste_api.php` | Cadastro com e-mail inválido (`sem_arroba`) | Rejeição por validação (HTTP 400) | ✅ **PASSOU** |
+| **CT05** | `teste_api.php` | Cadastro com e-mail duplicado | Bloqueio por duplicidade (HTTP 409) | ✅ **PASSOU** |
+| **CT06** | `teste_api.php` | Formulário com campos em branco | Erro semântico de campo obrigatório | ✅ **PASSOU** |
+| **CT07** | `teste_api.php` | Redefinição de senha com hash | Senha atualizada no banco MySQL | ✅ **PASSOU** |
+| **CT08** | `teste_api.php` | Inserção de atleta via API REST (POST) | Registro gravado na tabela `jogadores` | ✅ **PASSOU** |
+| **CT09** | `teste_api.php` | Consulta de atleta por chave primária (GET)| Atributos e Overall retornados | ✅ **PASSOU** |
+| **CT10** | `teste_api.php` | Atualização de notas e foto (PUT) | Registro modificado com sucesso | ✅ **PASSOU** |
+| **CT11** | `teste_api.php` | Exclusão de registro de atleta (DELETE) | Atleta removido da tabela SQL | ✅ **PASSOU** |
+| **CT12** | `teste-sorteio.js` | Alocação de 1 goleiro natural por equipe | Goleiros nos slots GOL de cada time | ✅ **PASSOU** |
+| **CT13** | `teste-sorteio.js` | Prioridade para goleiros convidados | Times recebem goleiro de fora | ✅ **PASSOU** |
+| **CT14** | `teste-sorteio.js` | Modo sem goleiro fixo (`sem-rodizio`) | Ciclo uniforme de rodízio interno | ✅ **PASSOU** |
+| **CT15** | `teste-sorteio.js` | Limite de 24 atletas em quadra | Geração estrita de 4 times de 6 | ✅ **PASSOU** |
+| **CT16** | `teste-sorteio.js` | Goleiro excedente atuando na linha | Atleta alocado conforme posição secundária | ✅ **PASSOU** |
+| **CT17** | `teste-sorteio.js` | Rodízio com 4 e 5 equipes | Nenhuma equipe disputa partidas seguidas | ✅ **PASSOU** |
+| **CT18** | `teste-sorteio.js` | Rodízio com 3 equipes | Repetição controlada com flag `jogamSeguidas` | ✅ **PASSOU** |
+| **CT19** | `teste-sorteio.js` | Distribuição equilibrada de reservas | Diferença de médias de OVR minimizada | ✅ **PASSOU** |
+| **CT20** | `teste-sorteio.js` | Fila de espera e contadores de ausência | Incremento de `jogosForaSeguidos` | ✅ **PASSOU** |
+| **CT21** | `teste-sorteio.js` | Encaixe de posições oficiais 1-2-2-1 | Priorização: principal &rarr; secundária | ✅ **PASSOU** |
+| **CT22** | `teste-sorteio.js` | Estresse: 30 sorteios com 28 atletas | Diferença média máxima de apenas 0.29 OVR | ✅ **PASSOU** |
+| **CT23** | `teste-sorteio.js` | Regra de troca: Convidado ⇆ Convidado | Convidado no banco reveza com convidado | ✅ **PASSOU** |
+| **CT24** | `teste-sorteio.js` | Regra de troca: Convidado ⇆ Fixo | Sem outro convidado, reveza com fixo | ✅ **PASSOU** |
+| **CT25** | `teste_recuperacao` | Cadastro de usuário temporário | Inserção correta na tabela `usuarios` | ✅ **PASSOU** |
+| **CT26** | `teste_recuperacao` | Solicitação de código local de 6 dígitos | Código numérico retornado na resposta | ✅ **PASSOU** |
+| **CT27** | `teste_recuperacao` | Tentativa com código incorreto | Rejeição por código inválido (HTTP 400) | ✅ **PASSOU** |
+| **CT28** | `teste_recuperacao` | Redefinição com código correto | Senha redefinida e hash gravado | ✅ **PASSOU** |
+| **CT29** | `teste_recuperacao` | Login com a nova senha redefinida | Autenticação bem-sucedida (HTTP 200) | ✅ **PASSOU** |
 
 ---
 
-## 8. CHECKLIST DE USABILIDADE E RESPONSIVIDADE
+<div style="page-break-after: always;"></div>
 
-Em atendimento ao **Item 12** da especificação avaliativa, a aplicação foi auditada conforme o checklist abaixo:
+## 10. CHECKLIST DE USABILIDADE E ACESSIBILIDADE
 
-- [x] **Funciona no computador (Desktop):** Leiaute estruturado em grade fluida (*CSS Grid* e *Flexbox*), navegação fluida e atalhos rápidos.
-- [x] **Funciona no celular (Mobile):** Dimensionamento adequado para telas pequenas, dispensando rolagem horizontal.
-- [x] **Menu adaptado:** Barra de navegação com botões táteis e transição suave entre telas na SPA.
-- [x] **Textos legíveis:** Tipografia profissional combinando as fontes *Inter* (corpo e leitura) e *Rajdhani* (elementos numéricos e cartas FUT).
-- [x] **Botões adequados:** Alvos de toque com área mínima de 44x44px, feedback visual de foco e clique (*active/hover*).
-- [x] **Imagens adaptáveis:** Fotos dos atletas recortadas em formato oval/avatar com suporte a placeholders dinâmicos com iniciais do nome.
-- [x] **Formulários fáceis de utilizar:** Modais com campos agrupados, sliders com prévia do Overall em tempo real e foco inteligente.
-- [x] **Mensagens de erro compreensíveis:** Caixas de feedback com cores semânticas (vermelho para erros e verde para êxito).
+- [x] **Responsividade Multiplataforma:** Leiaute fluido e utilizável tanto em celulares de 360px quanto em monitores Full HD (1080p).
+- [x] **Aderência ao Padrão FIFA/FUT:** Cartas com design visual idêntico ao EA Sports FC, com bandeiras de nacionalidade, escudos de time e estatísticas oficiais.
+- [x] **Prancheta Tática Adaptativa:** O campo desenha sempre os 6 slots fixos da formação 1-2-2-1, destacando vagas abertas com círculos tracejados quando faltam atletas.
+- [x] **Feedback Visual Não Bloqueante:** Notificações toast estilizadas e modais esportivos substituindo os antiquados alertas nativos `alert()` e `confirm()`.
+- [x] **Controle de Emojis:** Interface limpa sem emojis decorativos informais, preservando exclusivamente o ícone de luva (🧤) como identificador semântico de goleiros.
+- [x] **Prevenção de Erros de Operação:** Botões de ação crítica com diálogo de confirmação prévio e verificação de integridade antes da exclusão.
 
 ---
 
-## 9. GUIA DE APRESENTAÇÃO FINAL
+<div style="page-break-after: always;"></div>
 
-Para a apresentação perante a banca (Item 13 do roteiro acadêmico), o grupo deve estruturar a fala nos seguintes tópicos objetivos:
+## 11. CONCLUSÃO E TRABALHOS FUTUROS
 
-1. **O Problema:** Como organizar a tradicional pelada/baba de futebol na quadra do IFBA sem perder tempo, sem discussões de "panelas" e garantindo que todos joguem em equipes equilibradas.
-2. **A Solução (Chico B.E.T):** Uma plataforma web que calcula a nota de cada participante no estilo de cartas colecionáveis do FIFA/EA Sports, monta times matematicamente balanceados por Overall e gerencia o rodízio de partidas e goleiros.
-3. **Tecnologias Utilizadas:**
-   - **Front-end:** HTML5 semântico, CSS3 modular (componentes, cartas FUT, campo tático) e JavaScript Vanilla SPA.
-   - **Back-end:** PHP 8.2 estruturado em APIs RESTful com conexão segura PDO.
-   - **Banco de Dados:** MySQL com modelagem relacional completa (MER/DER), chaves primárias/estrangeiras e logs de segurança.
-4. **Demonstração Prática:**
-   - Efetuar login com o usuário administrador padrão (`admin@chico.bet` / `admin123`);
-   - Exibir a listagem de cartas do elenco e cadastrar um novo atleta ajustando os sliders de atributos;
-   - Realizar o sorteio ao vivo selecionando os jogadores confirmados;
-   - Mostrar a tabela de partidas gerada pelo rodízio e a persistência dos dados no MySQL.
+O projeto **Chico B.E.T** alcança sua versão final plenamente consolidado como uma aplicação web full-stack profissional, estável e testada. 
+
+As recomendações pedagógicas da docente **Profª Ana Cristina Oliveira Linhares** foram cumpridas integralmente: a sigla B.E.T foi explicitada desde a primeira linha, os requisitos foram rigorosamente segregados em Funcionais e Não Funcionais, os rascunhos conceituais foram substituídos por capturas reais do sistema em execução, e a arquitetura foi documentada com precisão de engenharia de software.
+
+Como evolução futura da solução, planeja-se:
+1. **Transformação em PWA (Progressive Web App):** Habilitando instalação no celular e funcionamento offline durante as partidas na quadra poliesportiva;
+2. **Módulo de Súmula Eletrônica ao Vivo:** Registro de gols, assistências e cartões em tempo real diretamente pelos mesários do baba;
+3. **Ranking Histórico de Estatísticas (Hall da Fama da Turma):** Acúmulo de estatísticas temporada a temporada, gerando rankings de artilharia, melhor goleiro e premiações simbólicas.
 
 ---
 
-## 10. CONCLUSÃO E TRABALHOS FUTUROS
+## 12. REFERÊNCIAS BIBLIOGRÁFICAS
 
-O projeto **Chico B.E.T** consolida a integração completa entre as camadas de front-end interativo, back-end em PHP e persistência relacional em banco de dados SQL. 
-
-A refatoração realizada nesta etapa atendeu integralmente a todos os apontamentos pedagógicos da docente: explicitou formalmente a sigla do projeto, segregou com rigor acadêmico os requisitos funcionais e não funcionais, implementou autenticação criptografada com proteção de sessões e estruturou um banco de dados relacional normalizado.
-
-Como evolução futura do projeto, vislumbra-se:
-- Transformação da aplicação em PWA (*Progressive Web App*) com capacidade de operação *offline* direto na quadra;
-- Módulo de súmula digital para marcação de gols, artilharia e ranking histórico de vitórias da turma de ADS;
-- Exportação e compartilhamento automático das escalações como imagem em redes sociais e WhatsApp.
+1. **PRESSMAN, Roger S.; MAXIM, Bruce R.** *Engenharia de Software: Uma Abordagem Profissional.* 8. ed. Porto Alegre: AMGH, 2016.
+2. **SOMMERVILLE, Ian.** *Engenharia de Software.* 10. ed. São Paulo: Pearson Education do Brasil, 2019.
+3. **W3C (World Wide Web Consortium).** *HTML5 & CSS3 Web Standards Recommendations.* Disponível em: <https://www.w3.org/>.
+4. **PHP GROUP.** *PHP 8.2 Documentation & PDO Driver Manual.* Disponível em: <https://www.php.net/manual/pt_BR/>.
+5. **ORACLE CORPORATION.** *MySQL 8.0 Reference Manual.* Disponível em: <https://dev.mysql.com/doc/>.
+6. **EA SPORTS.** *EA Sports FC 25 Ultimate Team Ratings & Chemistry System.* Electronic Arts Inc., 2024.
 
 ---
 **Instituto Federal de Educação, Ciência e Tecnologia da Bahia — Campus Eunápolis**  
 *Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (ADS)*  
-*Eunápolis, Novembro de 2026.*
+*Eunápolis - BA, Novembro de 2026.*

@@ -1,265 +1,296 @@
 # Chico B.E.T — Balanceador de Equipes e Torneios
 
-O **Chico B.E.T** (**B**alanceador de **E**quipes e **T**orneios — ou *Baba Equilibrado e Tático*) é uma plataforma web full-stack para automação de sorteio, balanceamento por Overall (OVR) e organização de partidas de futebol amador da quadra poliesportiva do **IFBA Campus Eunápolis**.
+<p align="center">
+  <img src="docs/screenshots/02_campo_tatico_1221.png" alt="Chico B.E.T - Campo Tático Oficial 1-2-2-1" width="650" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+</p>
 
-> 📄 **Documentação Oficial Completa (Etapa 3):** Consulte a especificação técnica detalhada com Capa, MER/DER, RF, RNF, Modelo Lógico e Relatório de Testes em [**DOCUMENTACAO_PROJETO_CHICO_BET.md**](DOCUMENTACAO_PROJETO_CHICO_BET.md).
-
-**Projeto de Programação Web — IFBA Eunápolis**  
-**Profª:** Ana Cristina O. Linhares  
-**Curso:** ADS — 4º Semestre  
-
-## 🚀 Como Inicializar o Sistema
-
-### 1. Pré-requisitos
-- PHP 8.2+
-- Servidor MySQL ativo (ex: via XAMPP ou serviço local na porta 3306)
-
-### 2. Inicialização do Banco de Dados SQL
-Execute no terminal para criar o banco `chico_bet`, todas as tabelas, migrar o elenco e gerar o usuário administrador:
-```bash
-php api/setup_db.php
-```
-
-### 3. Rodar a Bateria de Testes do Back-end
-```bash
-php teste_api.php
-```
-
-### 4. Iniciar o Servidor Web PHP
-No diretório do projeto, inicie o servidor embutido do PHP:
-```bash
-php -S localhost:8000
-```
-Em seguida, abra o navegador em: [http://localhost:8000/index.php](http://localhost:8000/index.php)
-
-- **Login Administrador Padrão:** `admin@chico.bet`
-- **Senha:** `admin123`
+O **Chico B.E.T** (**B**alanceador de **E**quipes e **T**orneios — carinhosamente apelidado no contexto do futebol amador como *Baba Equilibrado e Tático*) é uma plataforma web full-stack de engenharia de software desenvolvida para automatizar o sorteio matemático por Overall (OVR), gerenciar elencos com cartas gamificadas estilo EA Sports FC / FUTBIN, aplicar a formação tática oficial **1-2-2-1** e organizar a escala de rodízio justo de atletas e goleiros na quadra poliesportiva do **IFBA Campus Eunápolis**.
 
 ---
 
-## Estrutura do projeto:
+### 🎓 Informações Acadêmicas
+- **Instituição:** Instituto Federal de Educação, Ciência e Tecnologia da Bahia (IFBA) — Campus Eunápolis
+- **Curso:** Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (ADS) — 4º Semestre
+- **Disciplina:** Programação Web
+- **Docente Avaliadora:** Profª Ana Cristina Oliveira Linhares
+- **Ano Letivo:** 2026
 
-Nesta versão final da Etapa 3, a aplicação conta com arquitetura em 3 camadas:
+---
+
+## 📌 Links Rápidos do Projeto
+
+- 📄 **Documentação Técnica Oficial ABNT/IFBA (Etapa 3):** [**DOCUMENTACAO_PROJETO_CHICO_BET.md**](DOCUMENTACAO_PROJETO_CHICO_BET.md) *(580+ linhas com Capa, Folha de Rosto, Sumário, DER/MER, Dicionário de Dados, RF/RNF, Evidências e Referências)*
+- 🖥️ **Slides Interativos de Apresentação (HTML):** [**docs/slides.html**](docs/slides.html) *(Apresentação web em tela cheia com F11, atalhos de setas e design esportivo)*
+- 🎙️ **Roteiro de Fala dos Slides (Speaker Notes):** [**docs/APRESENTACAO_SLIDES_CHICO_BET.md**](docs/APRESENTACAO_SLIDES_CHICO_BET.md)
+- 🗄️ **Script DDL Oficial do Banco de Dados SQL:** [**database.sql**](database.sql)
+
+---
+
+## 🚀 Guia Passo a Passo: Como Copiar e Rodar na Sua Máquina
+
+Siga o passo a passo abaixo para clonar o repositório, subir o banco de dados e rodar o Chico B.E.T localmente em qualquer sistema operacional (**Windows, Linux ou macOS**).
+
+### 1. Pré-requisitos de Software
+Certifique-se de ter instalado em sua máquina:
+1. **PHP 8.2 ou superior** (com a extensão `pdo_mysql` habilitada no `php.ini`);
+2. **Servidor MySQL** (recomendamos o **XAMPP**, WampServer, Laragon ou serviço local na porta 3306);
+3. **Git** (para clonar o repositório);
+4. **Navegador Web Moderno** (Google Chrome, Microsoft Edge, Firefox, Opera ou Brave);
+5. *(Opcional)* **Node.js** (necessário apenas se desejar rodar a suíte CLI de testes de algoritmos).
+
+---
+
+### 2. Passo a Passo de Execução
+
+#### Passo 1: Clonar o Repositório
+Abra o seu terminal (Prompt de Comando, PowerShell ou Terminal do Linux/Mac) e execute:
+```bash
+git clone https://github.com/SEU_USUARIO/chico-bet.git
+cd "chico bet"
+```
+*(Se você recebeu o projeto em arquivo `.zip`, basta extraí-lo em uma pasta e abrir o terminal dentro do diretório raiz).*
+
+---
+
+#### Passo 2: Iniciar o Servidor MySQL
+- Se você utiliza o **XAMPP**: Abra o *XAMPP Control Panel* e clique no botão **Start** ao lado de **MySQL**.
+- Verifique se o MySQL está rodando na porta padrão **3306** com usuário `root` (sem senha por padrão).
+
+---
+
+#### Passo 3: Inicializar o Banco de Dados com 1 Comando
+Criamos um script automatizado que faz todo o trabalho pesado para você! Execute no terminal:
+```bash
+php api/setup_db.php
+```
+**O que este comando faz automaticamente:**
+1. Conecta ao MySQL e cria a base de dados relacional `chico_bet`;
+2. Cria as **6 tabelas normalizadas** (`usuarios`, `jogadores`, `babas`, `baba_times`, `baba_partidas`, `logs_seguranca`);
+3. Cadastra o usuário administrador padrão com hash criptográfico Bcrypt;
+4. Migra e cadastra todos os **35 atletas reais** com seus respectivos atributos técnicos, posições e fotos.
+
+---
+
+#### Passo 4: Iniciar o Servidor Web PHP
+No mesmo terminal (na raiz do projeto), execute o servidor embutido do PHP:
+```bash
+php -S 127.0.0.1:8080
+```
+*(Você verá a mensagem: `PHP 8.x.x Development Server (http://127.0.0.1:8080) started`)*.
+
+---
+
+#### Passo 5: Acessar a Aplicação no Navegador
+Abra o seu navegador e acesse a URL:
+👉 **[http://127.0.0.1:8080](http://127.0.0.1:8080)** ou **[http://localhost:8080](http://localhost:8080)**
+
+#### 🔑 Credenciais Padrão Pré-Cadastradas:
+| Perfil | E-mail de Acesso | Senha Padrão | Nível de Permissão |
+|---|---|---|---|
+| **Administrador** | `admin@chico.bet` | `admin123` | Acesso total (Gerenciar Atletas, Sorteio, Exclusão) |
+| **Usuário Teste** | `teste@chico.bet` | `teste123` | Usuário comum / Consulta |
+
+> 💡 **Recuperação de Senha no Ambiente Local:** Caso esqueça a senha ou deseje testar o fluxo de recuperação, acesse "Esqueci a Senha" e insira o e-mail cadastrado. Como o ambiente é local (sem servidor SMTP configurado), o sistema gera um código criptográfico de 6 dígitos e **exibe na própria tela** para você testar a redefinição imediatamente!
+
+---
+
+### 3. Como Executar as Baterias de Testes Automatizados
+
+O sistema conta com **três suítes de testes automatizados independentes** para validar todas as camadas da aplicação:
+
+1. **Testes do Back-end REST e Banco de Dados MySQL (11 Testes PHP):**
+   ```bash
+   php teste_api.php
+   ```
+   *Valida conexão PDO Singleton, autenticação, cadastro, integridade relacional, consultas parametrizadas e exclusões.*
+
+2. **Testes do Fluxo de Autenticação e Recuperação Local (7 Passos PHP):**
+   ```bash
+   php teste_recuperacao_local.php
+   ```
+   *Testa cadastro dinâmico, verificação Bcrypt, emissão de código de 6 dígitos no MySQL e redefinição de credenciais.*
+
+3. **Testes do Algoritmo de Sorteio e Regras Táticas (14 Testes Node.js):**
+   ```bash
+   node teste-sorteio.js
+   ```
+   *Testa equilíbrio combinatório de OVR, Snake-Draft, 2-Opt Swaps, rodízio de goleiros e limite de 24 atletas.*
+
+4. **Testes do Motor de Revezamento de Jogadores e Convidados:**
+   ```bash
+   node teste_revezamento_completo.js
+   ```
+   *Valida o fair play: convidado com convidado, convidado com fixo e rodízio cíclico de traves.*
+
+---
+
+## 📸 Galeria de Telas Reais do Sistema
+
+Todas as telas abaixo foram capturadas diretamente da aplicação em execução no navegador, comprovando a interface moderna e a conformidade técnica com as diretrizes do projeto:
+
+### 1. Catálogo de Cartas FUT com Ordenação e Estrelas de Drible
+*Visualização no padrão EA Sports FC / FUTBIN. As cartas abrem ordenadas pelo maior Overall (OVR 85 &rarr; 81 &rarr; 78...), contam com seletor de ordenação e cálculo dinâmico de estrelas de fintas baseado no atributo técnico DRI (Drible).*
+
+<p align="center">
+  <img src="docs/screenshots/01_catalogo_cartas_fut.png" alt="Catálogo de Cartas FUT" width="720">
+</p>
+
+---
+
+### 2. Prancheta Tática Oficial 1-2-2-1
+*Formação oficial da quadra poliesportiva do IFBA Eunápolis: 1 Goleiro com borda dourada reluzente (`.slot-gk`), 2 Zagueiros, 2 Alas e 1 Centroavante de referência.*
+
+<p align="center">
+  <img src="docs/screenshots/02_campo_tatico_1221.png" alt="Campo Tático 1-2-2-1" width="550">
+</p>
+
+---
+
+### 3. Comportamento com Elenco Reduzido (Vagas Abertas Tracejadas)
+*Quando uma equipe joga desfalcada (ex.: 5 jogadores), a formação 1-2-2-1 permanece intacta na prancheta, desenhando círculos tracejados elegantes com a etiqueta da vaga aberta (ex.: `Vago ALA`).*
+
+<p align="center">
+  <img src="docs/screenshots/03_campo_vagas_vazias_5jogadores.png" alt="Vagas Abertas Tracejadas" width="550">
+</p>
+
+---
+
+### 4. Modo Sem Goleiro Fixo (Rodízio Interno no Gol)
+*Quando não há goleiros suficientes na turma, o sistema ativa o rodízio interno: cada atleta de linha assume as traves por uma partida em ciclo justo.*
+
+<p align="center">
+  <img src="docs/screenshots/04_campo_modo_rodizio_goleiro.png" alt="Modo Rodízio Interno de Goleiros" width="550">
+</p>
+
+---
+
+### 5. Setup de Presença e Configuração do Sorteio
+*Painel intuitivo para selecionar atletas confirmados, definir o número de equipes (2 a 5 times), escolher o modo de goleiro e a distribuição de reservas.*
+
+<p align="center">
+  <img src="docs/screenshots/05_setup_presenca_sorteio.png" alt="Setup de Presença e Sorteio" width="700">
+</p>
+
+---
+
+### 6. Cronograma de Partidas e Revezamento Individual
+*Grade de confrontos sequenciais da sessão com cards detalhando quem está na quadra, quem aguarda no banco e as regras automáticas de substituição individual.*
+
+<p align="center">
+  <img src="docs/screenshots/06_cronograma_partidas_rodizio.png" alt="Cronograma de Partidas e Revezamento" width="700">
+</p>
+
+---
+
+## 🧠 Lógica de Negócio e Algoritmos Inteligentes
+
+### 1. Equilíbrio Combinatório de OVR (Snake-Draft + 2-Opt Swaps)
+- **Fase 1 (Snake-Draft):** Os atletas presentes são ordenados pelo Overall e distribuídos de forma alternada (serpente) entre os times (ex.: A &rarr; B &rarr; C &rarr; C &rarr; B &rarr; A);
+- **Fase 2 (Busca Local 2-Opt):** O algoritmo realiza até **600 iterações** trocando pares de atletas entre equipes diferentes para minimizar a função de custo:
+  $$\text{Custo} = 0.6 \times \Delta\text{OVR}_{\text{titulares}} + 0.4 \times \Delta\text{OVR}_{\text{total}} + \text{Penalidade}_{\text{tática}}$$
+- **Resultado:** A diferença média de OVR entre o time mais forte e o mais fraco é **inferior a 0.5 ponto**, eliminando "panelas".
+
+### 2. Formação Tática Estrita 1-2-2-1
+- Adequada à quadra de futsal 7a0 do IFBA;
+- Distribuição: 1 GOL, 2 ZAG (esquerdo/direito), 2 ALA (esquerdo/direito) e 1 ATA;
+- Zero posições inexistentes ou improvisadas.
+
+### 3. Três Modos Operacionais de Goleiro
+1. **Com Goleiro (`com`):** Aloca os goleiros fixos da turma (Paulo, Ícaro, Abner e Daniel) debaixo das traves;
+2. **Sem Goleiro Fixo / Rodízio Interno (`sem-rodizio`):** Sorteia ciclicamente os atletas de linha para agarrarem uma partida cada;
+3. **Goleiro Externo (`sem-externo`):** Convidados externos assumem as traves, permitindo que todos os discentes joguem na linha.
+
+### 4. Motor de Revezamento Individual
+- **Regra de Fair Play:** Convidado no banco reveza prioritariamente com convidado em quadra. Caso não haja outro convidado no time, o revezamento é feito com mensalista fixo;
+- O sistema mantém contadores individuais de jogos jogados e jogos no banco para garantir tempo de quadra equilibrado.
+
+---
+
+## 🏗️ Arquitetura de Software em Três Camadas (3-Tier)
+
+O sistema foi estruturado seguindo as melhores práticas de desacoplamento, separando claramente Apresentação, Lógica de Negócios/APIs e Banco de Dados Relacional:
 
 ```text
 chico-bet/
 │
-├── index.php                   # Ponto de entrada com injeção direta de dados via MySQL/PDO
-├── index.html                  # Interface Única (SPA) com navegação dinâmica
-├── database.sql                # Script DDL oficial para criação do banco de dados relacional
-├── DOCUMENTACAO_PROJETO_CHICO_BET.md # Documentação Técnica Completa (Etapa 3)
+├── index.php                          # Ponto de entrada com injeção segura de dados via PDO
+├── index.html                         # Interface Única da Aplicação (SPA)
+├── database.sql                       # Script DDL oficial para criação do banco de dados MySQL
+├── DOCUMENTACAO_PROJETO_CHICO_BET.md  # Especificação Técnica Oficial Completa (Etapa 3)
+├── README.md                          # Este guia completo do repositório
 │
-├── api/                        # Back-end REST em PHP 8.2
-│   ├── db.php                  # Conexão PDO Singleton com MySQL e logs de segurança
-│   ├── auth.php                # Autenticação (Login, Registro, Sessão, Hash BCRYPT)
-│   ├── jogadores.php           # CRUD completo de atletas com Prepared Statements
-│   ├── baba.php                # Persistência de sessões de baba e partidas
-│   └── setup_db.php            # Script de inicialização, migração e seed
+├── api/                               # Back-end RESTful em PHP 8.2 (Camada de Serviços)
+│   ├── db.php                         # Conexão PDO Singleton com MySQL e charset utf8mb4
+│   ├── auth.php                       # Autenticação (Login, Registro, Sessão, Hash Bcrypt)
+│   ├── jogadores.php                  # CRUD completo de atletas com Prepared Statements
+│   ├── baba.php                       # Persistência de sessões de baba, times e confrontos
+│   └── setup_db.php                   # Script automatizado de criação do banco e seed de atletas
 │
-├── css/                        # Arquitetura CSS Modular
-│   ├── variaveis.css           # Design tokens (cores, fontes, sombras)
-│   ├── base.css                # Reset, estilos gerais, layout e header/footer
-│   ├── componentes.css         # Botões, modais, formulários e badges
-│   ├── cartas-fut.css          # Design das Cartas estilo FIFA/FUT
-│   ├── sorteio.css             # Campo tático 2D e prancheta de confrontos
-│   └── responsivo.css          # Media queries para mobile e desktop
+├── css/                               # Arquitetura CSS Modular (Camada de Apresentação)
+│   ├── variaveis.css                  # Design tokens (paleta de cores, tipografia, sombras)
+│   ├── base.css                       # Reset CSS, estrutura global, cabeçalho e rodapé
+│   ├── componentes.css                # Botões, modais, formulários, alertas e badges
+│   ├── cartas-fut.css                 # Estilização completa das Cartas estilo FIFA/FUT
+│   ├── sorteio.css                    # Prancheta tática 1-2-2-1 e prancheta de confrontos
+│   └── responsivo.css                 # Media queries para smartphones, tablets e desktop
 │
-├── js/                         # Lógica JavaScript Modular
-│   ├── app.js                  # Inicialização da aplicação
-│   ├── auth.js                 # Gerenciamento de login/registro e sessão no front-end
-│   ├── dados.js                # Elenco pré-cadastrado e configurações
-│   ├── utils.js                # Funções utilitárias (cálculo de OVR e comunicação)
-│   ├── navegacao.js            # Transição dinâmica entre as telas (SPA)
-│   ├── cartas.js               # Renderização dinâmica do elenco (Cartas FUT)
-│   ├── cadastro.js             # Criação e edição de atletas (CRUD)
-│   ├── sorteio-ui.js           # Interface do sorteio e rodízio
-│   └── sorteio.js              # Algoritmo de balanceamento de OVR
+├── js/                                # Lógica Front-end Modular (JavaScript Vanilla puro)
+│   ├── app.js                         # Bootstrap da aplicação e inicialização
+│   ├── auth.js                        # Gerenciamento de sessão e login/cadastro no DOM
+│   ├── dados.js                       # Definições base de atletas e parâmetros padrão
+│   ├── utils.js                       # Funções utilitárias (cálculo de OVR, alertas)
+│   ├── navegacao.js                   # Roteamento dinâmico entre abas (SPA)
+│   ├── cartas.js                      # Renderização, ordenação por OVR e estrelas de fintas
+│   ├── cadastro.js                    # Criação, edição e exclusão de atletas no back-end
+│   ├── sorteio-ui.js                  # Interface do campo tático, vagas abertas e rodízio
+│   └── sorteio.js                     # Motor matemático (Snake-Draft e 2-Opt Swaps)
 │
-├── fotos/                      # Imagens dos atletas
-├── teste_api.php               # Bateria de testes automatizados do PHP e banco SQL
-└── teste-sorteio.js            # Bateria de testes do algoritmo de sorteio (Node.js)
+├── docs/                              # Documentos de Apoio e Evidências
+│   ├── screenshots/                   # Capturas reais da aplicação em funcionamento
+│   ├── slides.html                    # Aplicação de slides interativos para a apresentação
+│   └── APRESENTACAO_SLIDES_CHICO_BET.md # Roteiro de fala para a apresentação dos discentes
+│
+├── fotos/                             # Imagens e avatares dos atletas
+├── teste_api.php                      # Teste automatizado de integração PHP + MySQL
+├── teste_recuperacao_local.php        # Teste do fluxo de redefinição de credenciais
+├── teste-sorteio.js                   # Bateria de testes do algoritmo combinatório
+└── teste_revezamento_completo.js      # Bateria de testes do motor de revezamento justo
 ```
 
-## 👥 Divisão da Equipe e Papéis (Resenha FC):
+---
 
-Como em todo bom time de várzea, aqui **todo mundo correu dobrado e fez a sua parte**, se ajudando no projeto inteiro. O foco principal de cada um foi:
+## 👥 Equipe de Desenvolvimento e Contribuições
 
-- **Paulo Amaral:** Arquiteto da Lógica de Negócio e Algoritmos (JavaScript). Focou no coração do sistema para o sorteio funcionar redondinho.
-- **Victor Hugo (Você):** Mestre da Estrutura HTML e colaboração fortíssima na Lógica JavaScript junto com o Paulo.
-- **Kauan Bento:** O mago da Estilização, Design & UI/UX (CSS Modular), atuando junto com o Francisco para deixar tudo com cara de FIFA.
-- **Francisco António:** Responsável pela Estilização (CSS) junto com o Bento e pela Documentação do projeto.
-- **Yan Lacerda:** Trabalhou na Estrutura (HTML) junto com o Victor e cuidou da Documentação.
+Equipe de discentes do 4º Semestre de Análise e Desenvolvimento de Sistemas (IFBA Campus Eunápolis):
 
-# Chico B.E.T — Melhorias do Sorteio de Times
-
-Módulo de sorteio do **Chico B.E.T** (baba da quadra do IFBA Campus Eunápolis). Forma times equilibrados pelo **OVR**, respeita a **posição principal e secundária** de cada jogador, lida com **goleiro** de três maneiras, divide os jogadores que passam do limite em **reservas por time** e organiza o **rodízio de times inteiros** durante o baba.
-
-- Arquivo do módulo: `sorteio.js` (sem dependências; funciona no navegador e no Node)
-- Testes: `teste-sorteio.js`
+| Discente | Matrícula | Principais Contribuições no Projeto |
+|---|---|---|
+| **Victor Hugo Santana Sousa** | `202511240019` | Arquitetura Full-Stack, Algoritmo 2-Opt Swaps, APIs RESTful PHP e Integração PDO |
+| **Paulo César Barreto Amaral** | `202411240025` | Lógica dos 3 Modos de Goleiro, Fila de Espera, Regras de Negócio e Testes |
+| **Kauan Bento Cerqueira** | `202511240004` | Design UI/UX, Prancheta Tática 1-2-2-1, Vagas Abertas Tracejadas e Cartas FUT |
+| **Francisco Simão Escrita António** | `202511240033` | Motor de Revezamento Individual (Convidado ⇆ Fixo), CSS Modular e Base de Dados |
+| **Yan Cristiano Oliveira Lacerda** | `202511240020` | Interatividade DOM, Validações de Formulário, Compartilhamento e Documentação |
+| **Ana Beatriz de Andrade Casiano** | `202511240028` | Endpoints RESTful PHP, Normalização SQL e Tratamento de Erros JSON |
+| **Daniele Soares de Araujo** | `202511240037` | Persistência de Dados, Script `setup_db.php` e Validações de Integridade |
+| **Lucas de Oliveira Figueiredo** | `202511240023` | Camada de Segurança, Criptografia de Senhas (Bcrypt) e Sessões HttpOnly |
+| **Luís Roberto Barbosa Braga Almeida** | `202511240017` | Catálogo de Cartas FUT, Seletor de Ordenação por OVR e Badges de Fintas |
+| **Ellen Cristina Ferreira Bispo** | `202511240006` | Feedback Visual do Usuário, Modais de Confirmação e Testes de Usabilidade |
 
 ---
 
-## O que mudou
+## 🖥️ Como Apresentar os Slides do Projeto
 
-| Antes | Agora |
-| --- | --- |
-| Formato fixo (1 goleiro + 5 na linha) | Quantidade de times configurável (3, 4, 5...) |
-| Goleiro sempre obrigatório | Três modos de goleiro: com goleiro, sorteado no time ou de fora |
-| Uma posição por jogador | Posição principal e posição secundária |
-| Sem regra para excesso de jogadores | Limite de 24 em quadra; o excedente vira reserva dos times |
-| Sem regra de rodízio | Rodízio de times inteiros, ganhando ou perdendo |
-
----
-
-## Regras
-
-### 1. Quantidade de times e limite de 24
-- O usuário escolhe o número de times (`numTimes`).
-- Com **24 jogadores ou mais**, o sorteio forma **sempre 4 times de 6** e avisa que o limite é 24.
-- Com menos jogadores que vagas, os times ficam com tamanhos diferentes e o sistema avisa.
-
-### 2. Equilíbrio por OVR
-- Os jogadores são distribuídos em "cobrinha" (do melhor para o pior e de volta) e depois trocados entre times até a diferença de média de OVR ficar mínima.
-- O equilíbrio é medido no **time inteiro** (titulares + reservas) e também **só nos titulares**.
-- O OVR **nunca decide a posição** de ninguém: jogador de OVR alto não tem prioridade para ocupar posição.
-
-### 3. Posição principal e secundária
-- Cada jogador tem uma posição principal e, se quiser, uma segunda opção (quem não é atacante pode escolher outra posição e cair nela).
-- O sistema escala cada um na principal; se não der, na secundária; só em último caso fica fora de posição.
-
-### 4. Goleiro: três modos
-
-| Modo (`modoGoleiro`) | Como funciona |
-| --- | --- |
-| `'com'` | Um goleiro de verdade por time (1 goleiro + 5 na linha) |
-| `'sem-rodizio'` | Sem goleiro: o goleiro é **sorteado entre os jogadores do time**, em ciclo (cada um agarra uma vez antes de alguém repetir) |
-| `'sem-externo'` | Sem goleiro: **alguém de fora agarra**; o time joga com 5 na linha + o goleiro de fora, e o resto vira reserva |
-
-Detalhes:
-- Pessoas de fora que sabem agarrar (`goleirosDeFora`) têm prioridade para o gol sobre quem foi sorteado no time.
-- Se faltarem goleiros de fora, os demais times sorteiam o goleiro entre os próprios jogadores.
-- No modo `'com'`, o time que ficar sem goleiro usa uma dessas duas opções (`fallbackSemGoleiro`).
-- Se houver **mais goleiros que times**, o goleiro excedente vai para a linha e joga. Quem tem outra posição de preferência é o primeiro a ir; quem só quer o gol fica no gol.
-- Com muitos reservas, goleiros de fora deixam de fazer sentido, porque tornam o revezamento mais demorado.
-
-### 5. Reservas por time
-- Quem passa das vagas em quadra vira **reserva de um time**, em quantidades diferentes (por exemplo, 2 num time e 3 noutro).
-- Todos estão em algum time, então todos jogam no revezamento do baba.
-- Como os reservas entram durante o baba, quem começa em quadra e quem começa no banco também entra no equilíbrio por OVR.
-- Opção alternativa: `excedente: 'fila'` manda o excedente para uma **fila de espera**. Nesse caso, quem ficou de fora no baba anterior entra primeiro no seguinte; entre empatados, goleiro excedente e mensalista vêm antes de convidado, e depois decide o sorteio.
-
-### 6. Rodízio de times inteiros
-- Durante o baba os times revezam inteiros, **ganhando ou perdendo**: quem jogou uma partida descansa a seguinte, e joga quem está há mais tempo sem jogar.
-- Com 4 ou 5 times, ninguém joga duas partidas seguidas. Com 3 times, um deles repete a partida, e o sistema marca isso em `jogamSeguidas`.
+Criamos uma apresentação web moderna e autônoma embutida diretamente no repositório:
+1. Abra o arquivo [`docs/slides.html`](docs/slides.html) em qualquer navegador;
+2. Pressione **`F11`** para colocar a apresentação em tela cheia;
+3. Navegue entre os 10 slides utilizando:
+   - **Seta para Direita (`→`)** ou **Barra de Espaço:** Avançar slide;
+   - **Seta para Esquerda (`←`):** Voltar slide;
+   - **Tecla `Home` / `End`:** Ir para o primeiro ou último slide.
+4. Para saber exatamente o que falar em cada slide durante a apresentação para a Profª Ana Cristina e a turma, consulte o roteiro detalhado em [`docs/APRESENTACAO_SLIDES_CHICO_BET.md`](docs/APRESENTACAO_SLIDES_CHICO_BET.md).
 
 ---
 
-## Como usar
+## 📄 Licença e Uso
 
-Inclua o arquivo na página:
-
-```html
-<script src="sorteio.js"></script>
-```
-
-Ou, no Node:
-
-```js
-const Sorteio = require('./sorteio.js');
-```
-
-Exemplo:
-
-```js
-// 1) Sorteia os times
-const res = Sorteio.sortearTimes(elencoConfirmado, {
-  numTimes: 4,
-  modoGoleiro: 'sem-externo',
-  goleirosDeFora: [{ id: 'f1', nome: 'Convidado A', ovr: 70, posicao: 'GOL' }]
-});
-
-// 2) Gera as próximas partidas (rodízio de times e quem agarra)
-const partidas = Sorteio.gerarPartidas(res, 8);
-
-// 3) Ao encerrar o baba, atualiza os contadores e salva o elenco
-elenco = Sorteio.fecharBaba(elenco, res, partidas);
-localStorage.setItem('elenco', JSON.stringify(elenco));
-```
-
-### Campos do jogador
-
-| Campo | Uso |
-| --- | --- |
-| `id` | Identificador único |
-| `ovr` | Overall de 0 a 99 |
-| `posicao` | Principal: `GOL`, `ZAG`, `ALA`, `MEI` ou `ATA` |
-| `posicaoSecundaria` | Segunda opção (opcional) |
-| `status` | `mensalista` ou `convidado` |
-| `jogosForaSeguidos` | Contador da fila de espera (opção `'fila'`); começa em 0 |
-| `vezesNoGol` | Contador do ciclo do gol no time; começa em 0 |
-
-### Configuração
-
-| Opção | Padrão | Significado |
-| --- | --- | --- |
-| `numTimes` | `4` | Quantidade de times; com 24 jogadores ou mais vira sempre 4 |
-| `tamanhoTime` | `6` | Jogadores em quadra por time, goleiro incluído |
-| `limiteJogadores` | `24` | Jogadores em quadra por baba |
-| `excedente` | `'reservas'` | `'reservas'`: o excedente vira reserva dos times. `'fila'`: fica numa fila de espera |
-| `modoGoleiro` | `'com'` | `'com'`, `'sem-rodizio'` ou `'sem-externo'` |
-| `goleirosDeFora` | `[]` | Pessoas de fora que agarram; têm prioridade no gol |
-| `fallbackSemGoleiro` | automático | No modo `'com'`, o que fazer com time sem goleiro: `'externo'` ou `'rodizio'` |
-| `pesoPosicao` | `0.25` | Peso de respeitar posições frente ao equilíbrio de OVR |
-| `seed` | nenhum | Torna o resultado repetível (útil em testes) |
-
-### O que `sortearTimes` devolve
-
-| Campo | Conteúdo |
-| --- | --- |
-| `times` | Lista de times, cada um com `nome`, `mediaOVR`, `mediaTitulares`, `goleiro`, `jogadores` (com `papel` e `encaixe`) e `reservas` |
-| `espera` | Fila de espera (só na opção `'fila'`) |
-| `diferencaOVR` | Diferença entre a maior e a menor média de OVR do time inteiro |
-| `diferencaTitulares` | O mesmo, só com os titulares |
-| `avisos` | Mensagens para mostrar na tela (limite de 24, falta de goleiros, reservas por time etc.) |
-| `sugestoesGoleiroDeFora` | Candidatos ao gol quando o goleiro de fora ainda não foi definido |
-
-### Funções
-
-| Função | O que faz |
-| --- | --- |
-| `sortearTimes(jogadores, config)` | Forma os times |
-| `gerarPartidas(resultado, n)` | Gera as `n` próximas partidas com o rodízio de times e o goleiro de cada lado |
-| `goleiroDaPartida(time, n)` | Quem agarra na `n`-ésima partida do time (0 é a primeira) |
-| `fecharBaba(jogadores, resultado, partidas)` | Atualiza os contadores da fila e do gol; reservas contam como quem jogou |
-
----
-
-## Testes
-
-```bash
-node teste-sorteio.js
-```
-
-Os testes cobrem: goleiros de verdade, goleiro de fora (com e sem lista), goleiro sorteado no time, limite de 24 com 4 times, goleiro excedente na linha, rodízio de times com 3, 4 e 5 times, reservas em quantidades diferentes, fila de espera e contadores, poucos jogadores e encaixe de posições. Em 30 sorteios com 28 jogadores, a pior diferença entre os times foi de 1,43 ponto de OVR no time inteiro e 1,33 nos titulares.
-
----
-
-## Para integrar ao site
-
-1. Adicionar o campo **Posição secundária** no cadastro de atleta.
-2. Incluir na tela de sorteio o modo de goleiro, a lista de goleiros de fora e a opção de excedente (reservas ou fila).
-3. Mostrar o resultado com os titulares e os reservas de cada time, os avisos e as partidas em rodízio.
-4. Chamar `fecharBaba` ao encerrar cada baba e salvar o elenco.
-
-## Melhorias futuras
-
-- Backend compartilhado (Supabase ou Firebase), porque o LocalStorage é por navegador.
-- Exportar e importar o elenco em JSON.
-- Atributos próprios para goleiro (reflexo, posicionamento, jogo com os pés).
-- Histórico de sorteios e babas, placar e ranking.
-- Regra de "quem perde sai" e travar jogadores no mesmo time ou em times opostos.
-- PWA para uso offline na quadra e escalação compartilhada como imagem.
-
----
-
-**Projeto de Programação Web — IFBA Campus Eunápolis (ADS, 4º semestre)**
+Este projeto foi desenvolvido para fins educacionais como trabalho acadêmico da disciplina de **Programação Web** do curso de ADS do **IFBA Campus Eunápolis**. O código é livre para estudo, testes e utilização pela comunidade acadêmica.

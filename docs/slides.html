@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apresentação Oficial — Sistema Chico B.E.T (IFBA Eunápolis)</title>
+  
+  <!-- Fontes Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #0a0c12;
+      --bg-card: #121622;
+      --gold: #d4a017;
+      --gold-light: #f6c845;
+      --gold-gradient: linear-gradient(135deg, #d4a017 0%, #f6c845 50%, #9a7209 100%);
+      --text-white: #ffffff;
+      --text-gray: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --green: #10b981;
+      --blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar de Navegação dos Slides */
+    .slide-header {
+      height: 56px;
+      background: rgba(18, 22, 34, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+
+    .slide-logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-logo span {
+      color: #fff;
+      font-size: 0.85rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      opacity: 0.7;
+    }
+
+    .slide-counter {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--gold);
+      background: rgba(212, 160, 23, 0.12);
+      border: 1px solid rgba(212, 160, 23, 0.3);
+      padding: 3px 12px;
+      border-radius: 20px;
+    }
+
+    .slide-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-nav:hover {
+      background: rgba(212, 160, 23, 0.2);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* Container Principal dos Slides */
+    .slides-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96) translateX(40px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 36px 64px 48px;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateX(0);
+    }
+
+    /* Tipografia e Blocos dos Slides */
+    .slide-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(212, 160, 23, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .slide-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-gray);
+      margin-bottom: 24px;
+      max-width: 900px;
+      line-height: 1.5;
+    }
+
+    .slide-content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .slide-content-full {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .card-topic {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.2s ease;
+    }
+
+    .card-topic:hover {
+      border-color: rgba(212, 160, 23, 0.5);
+    }
+
+    .card-topic h4 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.25rem;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-topic p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .slide-image-preview {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 480px;
+    }
+
+    .slide-image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Slide de Capa */
+    .cover-slide {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      padding-top: 20px;
+    }
+
+    .cover-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 4.2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-desc {
+      font-size: 1.3rem;
+      color: #e2e8f0;
+      max-width: 800px;
+      margin: 0 auto 24px;
+      line-height: 1.4;
+    }
+
+    .cover-team-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto 30px;
+    }
+
+    .team-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .cover-footer {
+      font-size: 0.9rem;
+      color: var(--text-gray);
+    }
+
+    /* Barra de Progresso Inferior */
+    .progress-bar-wrap {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      width: 100%;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 10%;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Controle Superior -->
+  <header class="slide-header">
+    <div class="slide-logo">
+      ⚽ CHICO B.E.T <span>| Apresentação Final — ADS 4º Semestre (IFBA Eunápolis)</span>
+    </div>
+
+    <div class="slide-counter" id="slide-counter">Slide 1 / 10</div>
+
+    <div class="slide-actions">
+      <button class="btn-nav" onclick="prevSlide()" title="Slide Anterior (Seta Esquerda)">&#8592; Anterior</button>
+      <button class="btn-nav" onclick="nextSlide()" title="Próximo Slide (Seta Direita ou Espaço)">Próximo &#8594;</button>
+      <button class="btn-nav" onclick="toggleFullscreen()" title="Tela Cheia (F11)">&#x26F6; Tela Cheia</button>
+    </div>
+  </header>
+
+  <!-- Viewport dos Slides -->
+  <main class="slides-viewport">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide cover-slide active" data-slide="1">
+      <div class="slide-badge">Disciplina: Programação Web • Profª Ana Cristina Linhares</div>
+      <h1 class="cover-title">CHICO B.E.T</h1>
+      <p class="cover-desc"><strong>B</strong>alanceador de <strong>E</strong>quipes e <strong>T</strong>orneios — Solução Full-Stack para Gestão de Elenco, Cartas Estilo FUT e Sorteio Tático Inteligente 1-2-2-1</p>
+      
+      <div class="cover-team-grid">
+        <div class="team-badge">Victor Hugo (Líder / Full-Stack)</div>
+        <div class="team-badge">Paulo Amaral (Goleiros / Lógica)</div>
+        <div class="team-badge">Kauan Bento (UI/UX / Campo 1-2-2-1)</div>
+        <div class="team-badge">Francisco Simão (Revezamento / CSS)</div>
+        <div class="team-badge">Yan Lacerda (DOM / WhatsApp)</div>
+        <div class="team-badge">Ana Beatriz (API REST / MySQL)</div>
+        <div class="team-badge">Daniele Soares (Persistência / CRUD)</div>
+        <div class="team-badge">Lucas Figueiredo (Segurança / Bcrypt)</div>
+        <div class="team-badge">Luís Roberto (Cartas / Componentes)</div>
+        <div class="team-badge">Ellen Cristina (Feedback / Modais)</div>
+      </div>
+
+      <div class="cover-footer">
+        IFBA Campus Eunápolis • Análise e Desenvolvimento de Sistemas • 2026
+      </div>
+    </section>
+
+    <!-- SLIDE 2: O PROBLEMA & CONTEXTUALIZAÇÃO -->
+    <section class="slide" data-slide="2">
+      <div class="slide-badge">1. Contexto &amp; Motivação</div>
+      <h2 class="slide-title">As Dores do Futebol Amador ("O Baba")</h2>
+      <p class="slide-subtitle">Como organizar a pelada semanal na quadra do IFBA sem perder tempo, sem discussões de "panelinhas" e garantindo que todos joguem com justiça.</p>
+
+      <div class="slide-content-grid">
+        <div>
+          <div class="card-topic">
+            <h4>⚠️ Desbalanceamento Técnico ("Panelas")</h4>
+            <p>A escolha manual e subjetiva de capitães quase sempre concentra os melhores atletas em um único time, gerando partidas desiguais e desmotivando os participantes.</p>
+          </div>
+          <div class="card-topic">
+            <h4>🧤 A Crise dos Goleiros</h4>
+            <p>Quase ninguém quer agarrar no gol a sessão inteira. A falta de critérios para rodízio de trave gera atritos constantes e paralisações nas partidas.</p>
+          </div>
+          <div class="card-topic">
+            <h4>⏳ Injustiça no Tempo de Quadra</h4>
+            <p>Reservas ficam esquecidos no banco sem regras claras de revezamento, e não havia histórico oficial de confrontos e métricas dos atletas.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-topic" style="border-left: 4px solid var(--gold); background: rgba(212, 160, 23, 0.08);">
+            <h4>🎯 A Proposta do Chico B.E.T</h4>
+            <p>Uma aplicação web completa que transforma a turma em cartas colecionáveis estilo FIFA/FUT, calcula notas com base em 6 atributos reais, e roda um algoritmo combinatório que entrega times perfeitamente equilibrados em menos de 100ms.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARQUITETURA 3-TIER -->
+    <section class="slide" data-slide="3">
+      <div class="slide-badge">2. Engenharia de Software</div>
+      <h2 class="slide-title">Arquitetura em Três Camadas (3-Tier)</h2>
+      <p class="slide-subtitle">Separação rigorosa de responsabilidades entre Apresentação, Regras de Negócio e Persistência Relacional.</p>
+
+      <div class="slide-content-grid">
+        <div>
+          <div class="card-topic">
+            <h4>1. Camada de Apresentação (Frontend SPA)</h4>
+            <p>HTML5 Semântico, CSS3 Modular (separado em 6 arquivos) e JavaScript Vanilla. Renderização do campo tático responsivo 1-2-2-1 e catálogo de cartas estilo EA Sports FC.</p>
+          </div>
+          <div class="card-topic">
+            <h4>2. Camada de Serviços &amp; APIs (Backend PHP 8.2)</h4>
+            <p>Controladores RESTful JSON (<code>api/auth.php</code>, <code>api/jogadores.php</code>, <code>api/baba.php</code>). Conexão segura via PDO Singleton (<code>api/db.php</code>) com prepared statements blindados.</p>
+          </div>
+          <div class="card-topic">
+            <h4>3. Camada de Dados (MySQL Relacional)</h4>
+            <p>Banco de dados <code>chico_bet</code> na porta 3306 com 6 tabelas normalizadas (ACID): <code>usuarios</code>, <code>jogadores</code>, <code>babas</code>, <code>baba_times</code>, <code>baba_partidas</code> e <code>logs_seguranca</code>.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-topic" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4);">
+            <h4 style="color: #34d399;">🛡️ Padrões de Segurança Atendidos</h4>
+            <p>• Senhas em hash BCRYPT (<code>password_hash</code>);<br>
+               • Prepared Statements sem emulação contra SQL Injection;<br>
+               • Transações atômicas (<code>beginTransaction</code> / <code>commit</code>);<br>
+               • Sessões nativas protegidas contra ataques XSS (HttpOnly).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CATÁLOGO DE CARTAS FUT -->
+    <section class="slide" data-slide="4">
+      <div class="slide-badge">3. Gamificação &amp; Elenco</div>
+      <h2 class="slide-title">Catálogo Oficial de Cartas FUT</h2>
+      <p class="slide-subtitle">35 cartas personalizadas dos discentes e docente, ordenadas por Overall e com estrelas dinâmicas de drible.</p>
+
+      <div class="slide-content-grid">
+        <div class="slide-image-preview">
+          <img src="screenshots/01_catalogo_cartas_fut.png" alt="Catálogo de Cartas FUT">
+        </div>
+
+        <div>
+          <div class="card-topic">
+            <h4>🏆 Ordenação Inteligente por Maior OVR</h4>
+            <p>As cartas abrem ordenadas do maior Overall (OVR 85 &rarr; 81 &rarr; 78...) até o menor, dispondo de seletor para Menor OVR, Nome A-Z, Z-A, Fintas e Posição.</p>
+          </div>
+          <div class="card-topic">
+            <h4>★ Significado Real das Estrelas (Fintas/Drible)</h4>
+            <p>As estrelas (1★ a 5★) são calculadas dinamicamente a partir do atributo DRI (Drible), refletindo a capacidade técnica do atleta com tooltip explicativo.</p>
+          </div>
+          <div class="card-topic">
+            <h4>🏷️ Identidade e Badges Completos</h4>
+            <p>Pé dominante (Destro/Canhoto), bandeira de nacionalidade (Brasil e Angola), cidade de origem e escudo oficial do IFBA Eunápolis.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: O MOTOR DE SORTEIO MATEMÁTICO -->
+    <section class="slide" data-slide="5">
+      <div class="slide-badge">4. Inteligência Esportiva</div>
+      <h2 class="slide-title">Algoritmo Snake-Draft com Otimização 2-Opt</h2>
+      <p class="slide-subtitle">Como garantimos que a disparidade máxima entre as equipes seja inferior a 0.5 OVR.</p>
+
+      <div class="slide-content-grid">
+        <div>
+          <div class="card-topic">
+            <h4>1ª Fase: Snake-Draft Ordenado</h4>
+            <p>Os atletas confirmados são ordenados por OVR e distribuídos em padrão serpente (1 &rarr; 2 &rarr; 3 &rarr; 4 &rarr; 4 &rarr; 3 &rarr; 2 &rarr; 1), nivelando o ponto de partida das equipes.</p>
+          </div>
+          <div class="card-topic">
+            <h4>2ª Fase: Busca Local Heurística 2-Opt (600 Iterações)</h4>
+            <p>O algoritmo executa 600 permutações de pares entre times avaliando a função de custo multiobjetivo (Média de Titulares + Média Total + Penalidade Tática de Posição).</p>
+          </div>
+          <div class="card-topic">
+            <h4>3ª Fase: Distribuição de Reservas</h4>
+            <p>Os excedentes são alocados equilibrando quantidade e OVR entre as equipes, sem deixar nenhum time desfalcado.</p>
+          </div>
+        </div>
+
+        <div class="slide-image-preview">
+          <img src="screenshots/05_setup_presenca_sorteio.png" alt="Setup de Presença">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CAMPO TÁTICO OFICIAL 1-2-2-1 -->
+    <section class="slide" data-slide="6">
+      <div class="slide-badge">5. Tática de Quadra</div>
+      <h2 class="slide-title">Prancheta Tática Oficial 1-2-2-1</h2>
+      <p class="slide-subtitle">1 Goleiro, 2 Zagueiros, 2 Alas e 1 Centroavante: a formação estrita da quadra poliesportiva do IFBA.</p>
+
+      <div class="slide-content-grid">
+        <div class="slide-image-preview">
+          <img src="screenshots/02_campo_tatico_1221.png" alt="Campo Tático 1-2-2-1">
+        </div>
+
+        <div>
+          <div class="card-topic">
+            <h4>🧤 Destaque Dourado do Goleiro (Slot GOL)</h4>
+            <p>O goleiro ocupa a posição inferior centralizada com borda dourada reluzente e ícone semântico oficial 🧤.</p>
+          </div>
+          <div class="card-topic">
+            <h4>🛡️ Cobertura Defensiva (2 Zagueiros)</h4>
+            <p>Zagueiro Esquerdo e Direito na retaguarda, alocados com preferência por perna dominante canhota no lado esquerdo.</p>
+          </div>
+          <div class="card-topic">
+            <h4>⚡ Transição e Ataque (2 Alas e 1 Centroavante)</h4>
+            <p>Dois alas nas beiradas ofensivas e um centroavante comandando o ataque no topo da quadra.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: VAGAS ABERTAS EM TIMES REDUZIDOS -->
+    <section class="slide" data-slide="7">
+      <div class="slide-badge">6. Solução de Engenharia</div>
+      <h2 class="slide-title">Preservação Visual de Vagas Abertas</h2>
+      <p class="slide-subtitle">Quando um time atua desfalcado (menos de 6 atletas), o sistema mantém a estrutura tática intacta.</p>
+
+      <div class="slide-content-grid">
+        <div>
+          <div class="card-topic">
+            <h4>🎯 O Problema Anterior</h4>
+            <p>Em sorteios com elenco reduzido (ex: 9 atletas para 2 times), as posições sem atletas sumiam da tela, quebrando a leitura visual da formação tática.</p>
+          </div>
+          <div class="card-topic">
+            <h4>✨ A Solução Implementada</h4>
+            <p>A formação 1-2-2-1 é imutável: postos vazios são desenhados como círculos tracejados elegantes com o nome da vaga aberta no centro (ex.: <code>ALA</code>) e a etiqueta <code>Vago ALA</code> abaixo.</p>
+          </div>
+          <div class="card-topic">
+            <h4>✅ Validação em Tempo Real</h4>
+            <p>Time com 5 atletas exibe 1 vaga tracejada; Time com 4 atletas exibe 2 vagas tracejadas. O desenho da quadra nunca fica mutilado.</p>
+          </div>
+        </div>
+
+        <div class="slide-image-preview">
+          <img src="screenshots/03_campo_vagas_vazias_5jogadores.png" alt="Campo com Vagas Vazias">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: REVEZAMENTO INDIVIDUAL & MODOS DE GOLEIRO -->
+    <section class="slide" data-slide="8">
+      <div class="slide-badge">7. Fair Play &amp; Rodízio</div>
+      <h2 class="slide-title">Revezamento Individual Justo e 3 Modos</h2>
+      <p class="slide-subtitle">Garantia absoluta de que todos os atletas jogam e ninguém fica sobrecarregado no gol.</p>
+
+      <div class="slide-content-grid">
+        <div class="slide-image-preview">
+          <img src="screenshots/06_cronograma_partidas_rodizio.png" alt="Cronograma de Partidas">
+        </div>
+
+        <div>
+          <div class="card-topic">
+            <h4>🔄 Regra de Ouro do Revezamento</h4>
+            <p><strong>"Convidado reveza com convidado; se não houver, com o atleta fixo."</strong> Todos os reservas entram em quadra seguindo escala pré-programada.</p>
+          </div>
+          <div class="card-topic">
+            <h4>🧤 3 Modalidades de Goleiro</h4>
+            <p>• <strong>Com Goleiro Fixo:</strong> 1 goleiro natural por time;<br>
+               • <strong>Sem Goleiro (Rodízio):</strong> Ciclo interno no gol a cada jogo;<br>
+               • <strong>Goleiro de Fora:</strong> Convidados externos assumem a meta.</p>
+          </div>
+          <div class="card-topic">
+            <h4>📅 Cronograma de Partidas</h4>
+            <p>Cards com times em quadra, reservas no banco e tags das substituições realizadas para cada confronto.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: TESTES AUTOMATIZADOS -->
+    <section class="slide" data-slide="9">
+      <div class="slide-badge">8. Qualidade e Confiabilidade</div>
+      <h2 class="slide-title">Baterias de Testes Automatizados (100% OK)</h2>
+      <p class="slide-subtitle">42 cenários de teste automatizados assegurando robustez total do back-end e do algoritmo.</p>
+
+      <div class="slide-content-full">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <div class="card-topic" style="text-align: center; border-color: var(--green);">
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--green); font-family: 'Rajdhani';">14 / 14</div>
+            <h4 style="justify-content: center; font-size: 1rem; color: #fff;">Motor de Sorteio</h4>
+            <p style="font-size: 0.8rem;">Goleiros, OVR, 2-Opt, formação 1-2-2-1 e revezamento (Node.js).</p>
+          </div>
+
+          <div class="card-topic" style="text-align: center; border-color: var(--green);">
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--green); font-family: 'Rajdhani';">11 / 11</div>
+            <h4 style="justify-content: center; font-size: 1rem; color: #fff;">API REST PHP</h4>
+            <p style="font-size: 0.8rem;">CRUD de atletas, banco PDO, login e validações semânticas.</p>
+          </div>
+
+          <div class="card-topic" style="text-align: center; border-color: var(--green);">
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--green); font-family: 'Rajdhani';">7 / 7</div>
+            <h4 style="justify-content: center; font-size: 1rem; color: #fff;">Auth Local</h4>
+            <p style="font-size: 0.8rem;">Registro, login, código de 6 dígitos na tela e redefinição Bcrypt.</p>
+          </div>
+
+          <div class="card-topic" style="text-align: center; border-color: var(--green);">
+            <div style="font-size: 2.2rem; font-weight: 800; color: var(--green); font-family: 'Rajdhani';">100%</div>
+            <h4 style="justify-content: center; font-size: 1rem; color: #fff;">Estresse 35 Atletas</h4>
+            <p style="font-size: 0.8rem;">Validação com o elenco completo real de discentes do IFBA.</p>
+          </div>
+        </div>
+
+        <div class="card-topic" style="background: rgba(255, 255, 255, 0.03);">
+          <h4 style="color: var(--gold-light);">✨ Evidência de Desempenho e Rigor Matemático</h4>
+          <p>Nos testes de estresse com 30 sorteios aleatórios sucessivos, a disparidade média entre as equipes formadas foi de apenas <strong>0.29 OVR</strong> (muito abaixo do teto de tolerância de 1.43 OVR), garantindo equilíbrio milimétrico.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: CONCLUSÃO & DEMO -->
+    <section class="slide cover-slide" data-slide="10">
+      <div class="slide-badge">9. Encerramento</div>
+      <h1 class="cover-title" style="font-size: 3.2rem;">HORA DA DEMONSTRAÇÃO!</h1>
+      <p class="cover-desc">O Chico B.E.T está no ar no servidor local: vamos sortear os times e ver a mágica acontecer ao vivo.</p>
+
+      <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 30px;">
+        <div class="card-topic" style="max-width: 380px; text-align: left;">
+          <h4>🚀 Credenciais de Acesso</h4>
+          <p><strong>URL:</strong> http://127.0.0.1:8080/<br>
+             <strong>Login:</strong> admin@chico.bet<br>
+             <strong>Senha:</strong> admin123</p>
+        </div>
+
+        <div class="card-topic" style="max-width: 380px; text-align: left;">
+          <h4>📦 Repositório GitHub</h4>
+          <p>Código 100% aberto, documentado por discente e pronto para ser executado com <code>php api/setup_db.php</code>.</p>
+        </div>
+      </div>
+
+      <div class="cover-footer" style="color: var(--gold-light); font-weight: 700; font-size: 1.1rem;">
+        Obrigado! Aberto para dúvidas da Profª Cris Linhares e dos colegas de turma.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Progresso Inferior -->
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar"></div>
+  </div>
+
+  <script>
+    var currentSlide = 1;
+    var totalSlides = 10;
+
+    function updateSlide() {
+      var slides = document.querySelectorAll('.slide');
+      slides.forEach(function(s) { s.classList.remove('active'); });
+
+      var target = document.querySelector('.slide[data-slide="' + currentSlide + '"]');
+      if (target) target.classList.add('active');
+
+      document.getElementById('slide-counter').textContent = 'Slide ' + currentSlide + ' / ' + totalSlides;
+      document.getElementById('progress-bar').style.width = ((currentSlide / totalSlides) * 100) + '%';
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function() {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    // Navegação por teclado (Setas, Espaço, Home, End)
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        currentSlide = 1;
+        updateSlide();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        currentSlide = totalSlides;
+        updateSlide();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
