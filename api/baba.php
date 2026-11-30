@@ -1,8 +1,11 @@
 <?php
 /**
- * api/baba.php — API REST em PHP para gestão dos babas e histórico de partidas
+ * api/baba.php — API REST em PHP com PDO e MySQL para histórico de Babas
+ * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
  * IFBA Campus Eunápolis (ADS, 4º Semestre)
  */
+
+require_once __DIR__ . '/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -14,66 +17,176 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-$babasFile = __DIR__ . '/../data/babas.json';
-$jogadoresFile = __DIR__ . '/../data/jogadores.json';
-
-function carregarDados($caminho) {
-    if (!file_exists($caminho)) return [];
-    $conteudo = file_get_contents($caminho);
-    $arr = json_decode($conteudo, true);
-    return is_array($arr) ? $arr : [];
-}
-
-function salvarDados($caminho, $dados) {
-    return file_put_contents($caminho, json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+try {
+    $pdo = Database::getConnection();
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao conectar ao banco SQL: ' . $e->getMessage()]);
+    exit();
 }
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 
 if ($metodo === 'GET') {
-    $babas = carregarDados($babasFile);
-    echo json_encode([
-        'status' => 'sucesso',
-        'total' => count($babas),
-        'historico' => $babas
-    ], JSON_UNESCAPED_UNICODE);
-    exit();
+    try {
+        $stmt = $pdo->query("SELECT * FROM babas ORDER BY id DESC LIMIT 20");
+        $babas = $stmt->fetchAll();
+
+        $historico = [];
+        foreach ($babas as $b) {
+            $babaId = $b['id'];
+
+            // Busca os times desse baba
+            $stmtTimes = $pdo->prepare("SELECT * FROM baba_times WHERE baba_id = ?");
+            $stmtTimes->execute([$babaId]);
+            $times = [];
+            while ($t = $stmtTimes->fetch()) {
+                $times[] = [
+                    'nome' => $t['nome_time'],
+                    'mediaOVR' => (float)$t['media_ovr'],
+                    'mediaTitulares' => (float)$t['media_titulares'],
+                    'jogadores' => json_decode($t['jogadores_json'], true) ?: [],
+                    'reservas' => json_decode($t['reservas_json'], true) ?: []
+                ];
+            }
+
+            // Busca as partidas
+            $stmtPartidas = $pdo->prepare("SELECT * FROM baba_partidas WHERE baba_id = ? ORDER BY numero_partida ASC");
+            $stmtPartidas->execute([$babaId]);
+            $partidas = [];
+            while ($p = $stmtPartidas->fetch()) {
+                $partidas[] = [
+                    'numero' => (int)$p['numero_partida'],
+                    'timeA' => $p['time_a'],
+                    'timeB' => $p['time_b'],
+                    'goleiroA' => $p['goleiro_a'],
+                    'goleiroB' => $p['goleiro_b'],
+                    'detalhes' => json_decode($p['detalhes_json'], true)
+                ];
+            }
+
+            $historico[] = [
+                'id' => $b['id'],
+                'data' => date('d/m/Y H:i', strtotime($b['criado_em'])),
+                'numTimes' => (int)$b['num_times'],
+                'modoGoleiro' => $b['modo_goleiro'],
+                'diferencaOVR' => (float)$b['diferenca_ovr'],
+                'diferencaTitulares' => (float)$b['diferenca_titulares'],
+                'times' => $times,
+                'partidas' => $partidas
+            ];
+        }
+
+        echo json_encode([
+            'status' => 'sucesso',
+            'origem' => 'mysql_pdo',
+            'total' => count($historico),
+            'historico' => $historico
+        ], JSON_UNESCAPED_UNICODE);
+        exit();
+
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao carregar histórico: ' . $e->getMessage()]);
+        exit();
+    }
 }
 
 if ($metodo === 'POST') {
-    $input = json_decode(file_get_contents('php://input'), true);
+    $raw = file_get_contents('php://input');
+    $input = json_decode($raw, true);
+
     if (!$input) {
         http_response_code(400);
         echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON inválidos']);
         exit();
     }
 
-    $babas = carregarDados($babasFile);
+    $times = $input['times'] ?? [];
+    $partidas = $input['partidas'] ?? [];
+    $numTimes = count($times);
+    $diffOVR = floatval($input['diferencaOVR'] ?? 0);
+    $diffTit = floatval($input['diferencaTitulares'] ?? 0);
+    $modoGoleiro = $input['modoGoleiro'] ?? 'com';
 
-    $novoRegistro = [
-        'id' => 'baba_' . date('Ymd_His'),
-        'data' => date('d/m/Y H:i'),
-        'times' => $input['times'] ?? [],
-        'partidas' => $input['partidas'] ?? [],
-        'diferencaOVR' => $input['diferencaOVR'] ?? 0,
-        'diferencaTitulares' => $input['diferencaTitulares'] ?? 0,
-        'espera' => $input['espera'] ?? []
-    ];
+    $pdo->beginTransaction();
+    try {
+        // 1. Insere o registro em babas
+        $stmtBaba = $pdo->prepare("
+            INSERT INTO babas (data_baba, num_times, modo_goleiro, diferenca_ovr, diferenca_titulares)
+            VALUES (CURDATE(), ?, ?, ?, ?)
+        ");
+        $stmtBaba->execute([$numTimes, $modoGoleiro, $diffOVR, $diffTit]);
+        $babaId = $pdo->lastInsertId();
 
-    array_unshift($babas, $novoRegistro);
-    salvarDados($babasFile, $babas);
+        // 2. Insere os times
+        $stmtTime = $pdo->prepare("
+            INSERT INTO baba_times (baba_id, nome_time, media_ovr, media_titulares, jogadores_json, reservas_json)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+        foreach ($times as $t) {
+            $stmtTime->execute([
+                $babaId,
+                $t['nome'] ?? 'Time',
+                floatval($t['mediaOVR'] ?? 0),
+                floatval($t['mediaTitulares'] ?? 0),
+                json_encode($t['jogadores'] ?? [], JSON_UNESCAPED_UNICODE),
+                json_encode($t['reservas'] ?? [], JSON_UNESCAPED_UNICODE)
+            ]);
+        }
 
-    // Se veio elenco atualizado após fechar baba, persiste em jogadores.json
-    if (!empty($input['elencoAtualizado']) && is_array($input['elencoAtualizado'])) {
-        salvarDados($jogadoresFile, $input['elencoAtualizado']);
+        // 3. Insere as partidas do rodízio
+        $stmtPartida = $pdo->prepare("
+            INSERT INTO baba_partidas (baba_id, numero_partida, time_a, time_b, goleiro_a, goleiro_b, detalhes_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ");
+        $numPartida = 1;
+        foreach ($partidas as $p) {
+            $stmtPartida->execute([
+                $babaId,
+                $numPartida++,
+                $p['timeA'] ?? ($p['time1'] ?? 'Time 1'),
+                $p['timeB'] ?? ($p['time2'] ?? 'Time 2'),
+                is_string($p['goleiroA'] ?? null) ? $p['goleiroA'] : json_encode($p['goleiroA'] ?? null),
+                is_string($p['goleiroB'] ?? null) ? $p['goleiroB'] : json_encode($p['goleiroB'] ?? null),
+                json_encode($p, JSON_UNESCAPED_UNICODE)
+            ]);
+        }
+
+        // 4. Se veio elenco atualizado (contadores de fila e gol), atualiza os jogadores
+        if (!empty($input['elencoAtualizado']) && is_array($input['elencoAtualizado'])) {
+            $stmtUpdateContadores = $pdo->prepare("
+                UPDATE jogadores 
+                SET jogos_fora_seguidos = ?, vezes_no_gol = ?
+                WHERE id = ?
+            ");
+            foreach ($input['elencoAtualizado'] as $j) {
+                if (!empty($j['id'])) {
+                    $stmtUpdateContadores->execute([
+                        intval($j['jogosForaSeguidos'] ?? 0),
+                        intval($j['vezesNoGol'] ?? 0),
+                        $j['id']
+                    ]);
+                }
+            }
+        }
+
+        $pdo->commit();
+
+        echo json_encode([
+            'status' => 'sucesso',
+            'origem' => 'mysql_pdo',
+            'mensagem' => 'Baba e rodízio salvos com sucesso no banco de dados!',
+            'babaId' => $babaId
+        ], JSON_UNESCAPED_UNICODE);
+        exit();
+
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        http_response_code(500);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao salvar baba no banco: ' . $e->getMessage()]);
+        exit();
     }
-
-    echo json_encode([
-        'status' => 'sucesso',
-        'mensagem' => 'Baba encerrado e salvo no histórico com sucesso!',
-        'baba' => $novoRegistro
-    ], JSON_UNESCAPED_UNICODE);
-    exit();
 }
 
 http_response_code(405);

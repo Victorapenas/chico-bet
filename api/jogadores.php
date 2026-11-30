@@ -1,8 +1,11 @@
 <?php
 /**
- * api/jogadores.php — API REST em PHP para gestão do elenco do Chico B.E.T
+ * api/jogadores.php — API REST em PHP com PDO e MySQL
+ * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
  * IFBA Campus Eunápolis (ADS, 4º Semestre)
  */
+
+require_once __DIR__ . '/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -14,104 +17,193 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-$dataFile = __DIR__ . '/../data/jogadores.json';
-
-function carregarDados($caminho) {
-    if (!file_exists($caminho)) {
-        return [];
-    }
-    $conteudo = file_get_contents($caminho);
-    $arr = json_decode($conteudo, true);
-    return is_array($arr) ? $arr : [];
-}
-
-function salvarDados($caminho, $dados) {
-    return file_put_contents($caminho, json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+try {
+    $pdo = Database::getConnection();
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['status' => 'erro', 'mensagem' => 'Erro de conexão com o banco de dados SQL: ' . $e->getMessage()]);
+    exit();
 }
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 
 switch ($metodo) {
     case 'GET':
-        $jogadores = carregarDados($dataFile);
+        // Consulta todos os atletas ou atleta específico por ID
+        $id = $_GET['id'] ?? null;
+
+        if ($id) {
+            $stmt = $pdo->prepare("SELECT * FROM jogadores WHERE id = ?");
+            $stmt->execute([$id]);
+            $j = $stmt->fetch();
+
+            if (!$j) {
+                http_response_code(404);
+                echo json_encode(['status' => 'erro', 'mensagem' => 'Atleta não encontrado no banco de dados.']);
+                exit();
+            }
+
+            $resultado = formatarJogador($j);
+            echo json_encode(['status' => 'sucesso', 'origem' => 'mysql_pdo', 'dados' => $resultado], JSON_UNESCAPED_UNICODE);
+            exit();
+        }
+
+        $stmt = $pdo->query("SELECT * FROM jogadores ORDER BY ovr DESC, nome ASC");
+        $linhas = $stmt->fetchAll();
+
+        $jogadores = array_map('formatarJogador', $linhas);
+
         echo json_encode([
             'status' => 'sucesso',
-            'origem' => 'php_backend',
+            'origem' => 'mysql_pdo',
             'total' => count($jogadores),
             'dados' => $jogadores
         ], JSON_UNESCAPED_UNICODE);
         break;
 
     case 'POST':
-        $input = json_decode(file_get_contents('php://input'), true);
+        $raw = file_get_contents('php://input');
+        $input = json_decode($raw, true);
+
         if (!$input) {
             http_response_code(400);
-            echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON inválidos']);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON inválidos ou vazios.']);
             exit();
         }
 
-        $jogadores = carregarDados($dataFile);
-
-        // Se veio um array completo de jogadores (sincronização/fechar baba)
+        // Caso 1: Sincronização em lote (array direto ou { elencoCompleto: [...] })
+        $listaParaSalvar = null;
         if (isset($input['elencoCompleto']) && is_array($input['elencoCompleto'])) {
-            salvarDados($dataFile, $input['elencoCompleto']);
-            echo json_encode([
-                'status' => 'sucesso',
-                'mensagem' => 'Elenco completo sincronizado com sucesso',
-                'total' => count($input['elencoCompleto'])
-            ], JSON_UNESCAPED_UNICODE);
-            exit();
+            $listaParaSalvar = $input['elencoCompleto'];
+        } elseif (is_array($input) && isset($input[0]) && is_array($input[0])) {
+            $listaParaSalvar = $input;
         }
 
-        // Se veio um único jogador
-        $id = $input['id'] ?? ('j_' . uniqid());
-        $nome = trim($input['nome'] ?? 'Jogador');
-        $posicao = strtoupper($input['posicao'] ?? 'MEI');
-        $posicaoSec = !empty($input['posicaoSecundaria']) ? strtoupper($input['posicaoSecundaria']) : null;
-        $ovr = isset($input['ovr']) ? intval($input['ovr']) : 70;
+        if ($listaParaSalvar !== null) {
+            $pdo->beginTransaction();
+            try {
+                $stmtUpsert = $pdo->prepare("
+                    INSERT INTO jogadores (
+                        id, nome, apelido, posicao, posicao_secundaria, perna, status, categoria,
+                        origem, pais, bandeira, time_origem, foto,
+                        rit, fin, pas, dri, def, fis, ovr, jogos_fora_seguidos, vezes_no_gol
+                    ) VALUES (
+                        :id, :nome, :apelido, :posicao, :posicaoSecundaria, :perna, :status, :categoria,
+                        :origem, :pais, :bandeira, :time, :foto,
+                        :rit, :fin, :pas, :dri, :def, :fis, :ovr, :jogosForaSeguidos, :vezesNoGol
+                    ) ON DUPLICATE KEY UPDATE
+                        nome = VALUES(nome),
+                        apelido = VALUES(apelido),
+                        posicao = VALUES(posicao),
+                        posicao_secundaria = VALUES(posicao_secundaria),
+                        perna = VALUES(perna),
+                        status = VALUES(status),
+                        categoria = VALUES(categoria),
+                        origem = VALUES(origem),
+                        pais = VALUES(pais),
+                        bandeira = VALUES(bandeira),
+                        time_origem = VALUES(time_origem),
+                        foto = VALUES(foto),
+                        rit = VALUES(rit),
+                        fin = VALUES(fin),
+                        pas = VALUES(pas),
+                        dri = VALUES(dri),
+                        def = VALUES(def),
+                        fis = VALUES(fis),
+                        ovr = VALUES(ovr),
+                        jogos_fora_seguidos = VALUES(jogos_fora_seguidos),
+                        vezes_no_gol = VALUES(vezes_no_gol)
+                ");
 
-        $novoJogador = [
-            'id' => $id,
-            'nome' => $nome,
-            'apelido' => trim($input['apelido'] ?? $nome),
-            'posicao' => $posicao,
-            'posicaoSecundaria' => $posicaoSec,
-            'perna' => $input['perna'] ?? 'R',
-            'status' => $input['status'] ?? ($input['categoria'] ?? 'mensalista'),
-            'categoria' => $input['categoria'] ?? ($input['status'] ?? 'mensalista'),
-            'origem' => trim($input['origem'] ?? 'Eunápolis'),
-            'pais' => $input['pais'] ?? 'Brasil',
-            'bandeira' => $input['bandeira'] ?? 'BR',
-            'time' => $input['time'] ?? 'IFBA Eunápolis',
-            'foto' => $input['foto'] ?? '',
-            'stats' => $input['stats'] ?? [
-                'rit' => 70, 'fin' => 70, 'pas' => 70, 'dri' => 70, 'def' => 70, 'fis' => 70
-            ],
-            'ovr' => $ovr,
-            'jogosForaSeguidos' => intval($input['jogosForaSeguidos'] ?? 0),
-            'vezesNoGol' => intval($input['vezesNoGol'] ?? 0)
-        ];
+                foreach ($listaParaSalvar as $item) {
+                    $dadosFormatados = normalizarCamposParaSalvar($item);
+                    $stmtUpsert->execute($dadosFormatados);
+                }
 
-        $encontrou = false;
-        foreach ($jogadores as $key => $j) {
-            if ($j['id'] === $id) {
-                $jogadores[$key] = array_merge($j, $novoJogador);
-                $encontrou = true;
-                break;
+                $pdo->commit();
+
+                // Mantém backup local em data/jogadores.json para redundância
+                salvarBackupJson($listaParaSalvar);
+
+                echo json_encode([
+                    'status' => 'sucesso',
+                    'origem' => 'mysql_pdo',
+                    'mensagem' => 'Elenco completo sincronizado no banco de dados com sucesso!',
+                    'total' => count($listaParaSalvar)
+                ], JSON_UNESCAPED_UNICODE);
+                exit();
+            } catch (Exception $e) {
+                $pdo->rollBack();
+                http_response_code(500);
+                echo json_encode(['status' => 'erro', 'mensagem' => 'Falha ao sincronizar lote no banco SQL: ' . $e->getMessage()]);
+                exit();
             }
         }
 
-        if (!$encontrou) {
-            array_unshift($jogadores, $novoJogador);
+        // Caso 2: Atleta individual (Cadastrar ou Atualizar)
+        // Validação de dados (Requisito 10 do projeto)
+        $nome = trim($input['nome'] ?? '');
+        if (empty($nome)) {
+            http_response_code(422);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'O nome do atleta é obrigatório e não pode ser vazio.']);
+            exit();
         }
 
-        salvarDados($dataFile, $jogadores);
+        $id = !empty($input['id']) ? $input['id'] : ('j_' . uniqid());
+        $dadosParaSalvar = normalizarCamposParaSalvar($input, $id);
 
-        echo json_encode([
-            'status' => 'sucesso',
-            'mensagem' => $encontrou ? 'Atleta atualizado' : 'Atleta cadastrado',
-            'jogador' => $novoJogador
-        ], JSON_UNESCAPED_UNICODE);
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO jogadores (
+                    id, nome, apelido, posicao, posicao_secundaria, perna, status, categoria,
+                    origem, pais, bandeira, time_origem, foto,
+                    rit, fin, pas, dri, def, fis, ovr, jogos_fora_seguidos, vezes_no_gol
+                ) VALUES (
+                    :id, :nome, :apelido, :posicao, :posicaoSecundaria, :perna, :status, :categoria,
+                    :origem, :pais, :bandeira, :time, :foto,
+                    :rit, :fin, :pas, :dri, :def, :fis, :ovr, :jogosForaSeguidos, :vezesNoGol
+                ) ON DUPLICATE KEY UPDATE
+                    nome = VALUES(nome),
+                    apelido = VALUES(apelido),
+                    posicao = VALUES(posicao),
+                    posicao_secundaria = VALUES(posicao_secundaria),
+                    perna = VALUES(perna),
+                    status = VALUES(status),
+                    categoria = VALUES(categoria),
+                    origem = VALUES(origem),
+                    pais = VALUES(pais),
+                    bandeira = VALUES(bandeira),
+                    time_origem = VALUES(time_origem),
+                    foto = VALUES(foto),
+                    rit = VALUES(rit),
+                    fin = VALUES(fin),
+                    pas = VALUES(pas),
+                    dri = VALUES(dri),
+                    def = VALUES(def),
+                    fis = VALUES(fis),
+                    ovr = VALUES(ovr),
+                    jogos_fora_seguidos = VALUES(jogos_fora_seguidos),
+                    vezes_no_gol = VALUES(vezes_no_gol)
+            ");
+
+            $stmt->execute($dadosParaSalvar);
+
+            // Consulta o registro atualizado para devolver no formato esperado
+            $stmtConsulta = $pdo->prepare("SELECT * FROM jogadores WHERE id = ?");
+            $stmtConsulta->execute([$id]);
+            $jogadorSalvo = formatarJogador($stmtConsulta->fetch());
+
+            echo json_encode([
+                'status' => 'sucesso',
+                'origem' => 'mysql_pdo',
+                'mensagem' => 'Atleta salvo com sucesso no banco de dados MySQL!',
+                'jogador' => $jogadorSalvo
+            ], JSON_UNESCAPED_UNICODE);
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao salvar atleta no banco SQL: ' . $e->getMessage()]);
+        }
         break;
 
     case 'DELETE':
@@ -123,26 +215,119 @@ switch ($metodo) {
 
         if (!$id) {
             http_response_code(400);
-            echo json_encode(['status' => 'erro', 'mensagem' => 'ID do jogador não informado']);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'ID do atleta não informado para exclusão.']);
             exit();
         }
 
-        $jogadores = carregarDados($dataFile);
-        $novoElenco = array_values(array_filter($jogadores, function ($j) use ($id) {
-            return $j['id'] !== $id;
-        }));
+        try {
+            // Verifica se o atleta existe antes de excluir
+            $stmtVerifica = $pdo->prepare("SELECT id, nome FROM jogadores WHERE id = ?");
+            $stmtVerifica->execute([$id]);
+            $existente = $stmtVerifica->fetch();
 
-        salvarDados($dataFile, $novoElenco);
+            if (!$existente) {
+                http_response_code(404);
+                echo json_encode(['status' => 'erro', 'mensagem' => 'Atleta não encontrado no banco de dados.']);
+                exit();
+            }
 
-        echo json_encode([
-            'status' => 'sucesso',
-            'mensagem' => 'Atleta removido com sucesso',
-            'total' => count($novoElenco)
-        ], JSON_UNESCAPED_UNICODE);
+            $stmtDelete = $pdo->prepare("DELETE FROM jogadores WHERE id = ?");
+            $stmtDelete->execute([$id]);
+
+            $stmtTotal = $pdo->query("SELECT COUNT(*) as total FROM jogadores");
+            $totalRestante = $stmtTotal->fetch()['total'];
+
+            echo json_encode([
+                'status' => 'sucesso',
+                'origem' => 'mysql_pdo',
+                'mensagem' => 'Atleta removido com sucesso do banco de dados!',
+                'total' => (int)$totalRestante
+            ], JSON_UNESCAPED_UNICODE);
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao excluir atleta do banco SQL: ' . $e->getMessage()]);
+        }
         break;
 
     default:
         http_response_code(405);
-        echo json_encode(['status' => 'erro', 'mensagem' => 'Método HTTP não permitido']);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'Método HTTP ' . $metodo . ' não permitido.']);
         break;
+}
+
+/**
+ * Converte a linha do banco para a estrutura JSON compatível com o frontend
+ */
+function formatarJogador($row) {
+    if (!$row) return null;
+    return [
+        'id' => $row['id'],
+        'nome' => $row['nome'],
+        'apelido' => $row['apelido'],
+        'posicao' => $row['posicao'],
+        'posicaoSecundaria' => $row['posicao_secundaria'],
+        'perna' => $row['perna'],
+        'status' => $row['status'],
+        'categoria' => $row['categoria'],
+        'origem' => $row['origem'],
+        'pais' => $row['pais'],
+        'bandeira' => $row['bandeira'],
+        'time' => $row['time_origem'],
+        'foto' => $row['foto'],
+        'stats' => [
+            'rit' => (int)$row['rit'],
+            'fin' => (int)$row['fin'],
+            'pas' => (int)$row['pas'],
+            'dri' => (int)$row['dri'],
+            'def' => (int)$row['def'],
+            'fis' => (int)$row['fis']
+        ],
+        'ovr' => (int)$row['ovr'],
+        'jogosForaSeguidos' => (int)$row['jogos_fora_seguidos'],
+        'vezesNoGol' => (int)$row['vezes_no_gol']
+    ];
+}
+
+/**
+ * Normaliza os parâmetros de entrada para inserção/atualização no banco
+ */
+function normalizarCamposParaSalvar($input, $idForcado = null) {
+    $stats = $input['stats'] ?? [];
+    $nome = trim($input['nome'] ?? 'Jogador');
+    $pos = strtoupper($input['posicao'] ?? 'MEI');
+    $posSec = !empty($input['posicaoSecundaria']) ? strtoupper($input['posicaoSecundaria']) : null;
+    $ovr = isset($input['ovr']) ? intval($input['ovr']) : 70;
+
+    return [
+        ':id' => $idForcado ?: ($input['id'] ?? ('j_' . uniqid())),
+        ':nome' => $nome,
+        ':apelido' => trim($input['apelido'] ?? $nome),
+        ':posicao' => $pos,
+        ':posicaoSecundaria' => $posSec,
+        ':perna' => $input['perna'] ?? 'R',
+        ':status' => $input['status'] ?? ($input['categoria'] ?? 'mensalista'),
+        ':categoria' => $input['categoria'] ?? ($input['status'] ?? 'mensalista'),
+        ':origem' => trim($input['origem'] ?? 'Eunápolis'),
+        ':pais' => $input['pais'] ?? 'Brasil',
+        ':bandeira' => $input['bandeira'] ?? 'BR',
+        ':time' => $input['time'] ?? 'IFBA Eunápolis',
+        ':foto' => $input['foto'] ?? '',
+        ':rit' => intval($stats['rit'] ?? 70),
+        ':fin' => intval($stats['fin'] ?? 70),
+        ':pas' => intval($stats['pas'] ?? 70),
+        ':dri' => intval($stats['dri'] ?? 70),
+        ':def' => intval($stats['def'] ?? 70),
+        ':fis' => intval($stats['fis'] ?? 70),
+        ':ovr' => $ovr,
+        ':jogosForaSeguidos' => intval($input['jogosForaSeguidos'] ?? 0),
+        ':vezesNoGol' => intval($input['vezesNoGol'] ?? 0)
+    ];
+}
+
+function salvarBackupJson($dados) {
+    try {
+        $dataFile = __DIR__ . '/../data/jogadores.json';
+        file_put_contents($dataFile, json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    } catch (Exception $e) {}
 }
