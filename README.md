@@ -1,6 +1,7 @@
 # Chico B.E.T — Balanceador de Equipes e Torneios
 
 <p align="center">
+  <img src="docs/logo_ifba_eunapolis.jpg" alt="IFBA Campus Eunápolis" width="110" style="margin-bottom: 10px;"><br>
   <img src="docs/screenshots/02_campo_tatico_1221.png" alt="Chico B.E.T - Campo Tático Oficial 1-2-2-1" width="650" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
 </p>
 
@@ -19,7 +20,9 @@ O **Chico B.E.T** (**B**alanceador de **E**quipes e **T**orneios — carinhosame
 
 ## 📌 Links Rápidos do Projeto
 
-- 📄 **Documentação Técnica Oficial ABNT/IFBA (Etapa 3):** [**DOCUMENTACAO_PROJETO_CHICO_BET.md**](DOCUMENTACAO_PROJETO_CHICO_BET.md) *(580+ linhas com Capa, Folha de Rosto, Sumário, DER/MER, Dicionário de Dados, RF/RNF, Evidências e Referências)*
+- 📕 **Documento Oficial em PDF (Pronto para Entrega/Impressão):** [**docs/ESPECIFICACAO_PROJETO_CHICO_BET.pdf**](docs/ESPECIFICACAO_PROJETO_CHICO_BET.pdf) *(PDF de 1.74 MB formatado no padrão ABNT com Capa Oficial, Logo do IFBA, DER/MER, RF/RNF, Fotos Reais e Testes)*
+- 🌐 **Versão Web do Documento Oficial (HTML):** [**docs/documento_oficial_ifba.html**](docs/documento_oficial_ifba.html) *(Versão interativa paginada para impressão)*
+- 📄 **Documentação Técnica em Markdown (Etapa 3):** [**DOCUMENTACAO_PROJETO_CHICO_BET.md**](DOCUMENTACAO_PROJETO_CHICO_BET.md) *(580+ linhas com Capa, Folha de Rosto, Sumário, DER/MER, Dicionário de Dados, RF/RNF, Evidências e Referências)*
 - 🖥️ **Slides Interativos de Apresentação (HTML):** [**docs/slides.html**](docs/slides.html) *(Apresentação web em tela cheia com F11, atalhos de setas e design esportivo)*
 - 🎙️ **Roteiro de Fala dos Slides (Speaker Notes):** [**docs/APRESENTACAO_SLIDES_CHICO_BET.md**](docs/APRESENTACAO_SLIDES_CHICO_BET.md)
 - 🗄️ **Script DDL Oficial do Banco de Dados SQL:** [**database.sql**](database.sql)

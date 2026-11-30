@@ -12,7 +12,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAV4AAAE6CAYAAABeTjpWAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAOZPSURBVHhe7L13gCTJXef7iYjMLNN+vNmdndlZN+u9VtrVyq+8hBEICQRCIA7hzbkH3HvweHcc5jhAhwAJCXkJWZD3XrvSar33O952T5vqMmki4v0RkVXV1",
+        "foto": "",
         "stats": {
             "rit": 99,
             "fin": 99,
@@ -38,7 +38,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAALMAAACtCAYAAAD7yE4YAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAM1ASURBVHhe3P1n1C3Xed8J\/naoqpPe88YbAVzgIoMAIRJMYgBIkxJpWdFJssdRtrvda820u\/vDfJyZ7jXT7emZ9tjqZS+3PbastkeWkyyZkm1RMimJQSRFU",
+        "foto": "",
         "stats": {
             "rit": 89,
             "fin": 83,
@@ -64,7 +64,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKUAAADNCAYAAADZjLDtAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhe7P3ps2Xpdd6J\/dY77L3PcO\/NzKrMmoCqQgGFeSBAEBzBWVaTlNwty92WWhK7o6lQhy2Zkt2WP7Ud\/dl\/gsMRdoQd0W1HOGxHq9skJVMk2xRJk",
+        "foto": "fotos\/foto_1.jpg",
         "stats": {
             "rit": 69,
             "fin": 79,
@@ -272,7 +272,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMcAAAEDCAYAAACBCxDQAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhelP1bmyNZcp0Nvmb74A4gIjOrqruaZFMa6kSRIz3S3Oj\/8d9qNKS6qzIjAoD7PszFMkdEFkl9j1DtHcg4AHD3bdvMli1bZv\/1v\/2P+dd\/\/EvON",
+        "foto": "",
         "stats": {
             "rit": 74,
             "fin": 70,
@@ -350,7 +350,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAADCCAYAAABaFWCOAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAALWhSURBVHhe7P13lGVHft8JfiLimudfvvSZVVkOZVAFFIBGw6Md27HJlkQ2W6RIibs70lIj8cyuNEcjDjkrrbZ1ZudQOiMNR9IcabUrsxyR4ooUPSmRFNsbN",
+        "foto": "",
         "stats": {
             "rit": 75,
             "fin": 68,
@@ -454,7 +454,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUQAAADKCAYAAADdJznaAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhe7P1Jr2zblucJ\/WaxCjPbxSlu8YpwD4\/SIyIhEkghyASRgBKQKBoplEg0oIuEhBA9OkhXQogenwUJCSF6fAGkpEEjRSZRePh799177jln721mq",
+        "foto": "",
         "stats": {
             "rit": 82,
             "fin": 71,
@@ -688,7 +688,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/jpeg;base64,\/9j\/4AAQSkZJRgABAQAAAQABAAD\/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNj",
+        "foto": "",
         "stats": {
             "rit": 60,
             "fin": 54,
@@ -714,7 +714,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWEAAAFjCAYAAADsN7rcAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhe7P1ZrHVJlt+H\/WLYw5nv\/M1zjpVZYxe7utW0KEom2CIFy5IFEwRsAvSL3wzDTzZgA\/0gGAZsmHqQSVuySRuWRIoiaYri1N2obqqrqqtryJpyz",
+        "foto": "",
         "stats": {
             "rit": 63,
             "fin": 63,
@@ -740,7 +740,7 @@
         "pais": "Angola",
         "bandeira": "AO",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/jpeg;base64,\/9j\/4AAQSkZJRgABAQAAAQABAAD\/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNj",
+        "foto": "fotos\/foto_4.jpg",
         "stats": {
             "rit": 68,
             "fin": 37,
@@ -766,7 +766,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAANEAAADUCAYAAAAC98ZcAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAOh2SURBVHhe7L13nFy3dej\/BXDv1J3tlbtLLnvvvUgkJdFWL5blKttynDh2yrPjOHnpz8l7yS+J\/VwTJ+5dtiyruKiLEiWREpvYe++7y+07fe4F8PvjzlKr1",
+        "foto": "fotos\/foto_2.jpg",
         "stats": {
             "rit": 60,
             "fin": 61,
@@ -792,7 +792,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/jpeg;base64,\/9j\/4AAQSkZJRgABAQEASABIAAD\/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT\/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT\/wAARCAEsASwDAREAAhEB",
+        "foto": "",
         "stats": {
             "rit": 38,
             "fin": 34,
@@ -818,7 +818,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAASsAAAFBCAYAAAAvy4mIAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhe7P1ZkyVLkt+J\/dTM3M8Sa+53q6p7q6qruroLPY1Gb2gQmAE4EGIgJGQowqFQKFye+AFmOB8AX4CPFCHfKEIhOeCQIiReKAKQWBsYNHpvdO3Lr",
+        "foto": "",
         "stats": {
             "rit": 52,
             "fin": 42,
@@ -844,7 +844,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ8AAAEkCAYAAAAxRLTLAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhe7P13tGTXfd+JfnY451S6OXXf7r6dMxqhu5FBggQJkmCQxCRKlGUlS7Yk2zPjmfH8Yb\/l8fL4rff8xstekpYtWZYsUaJNiRIVIJEiQTCByLkBd",
+        "foto": "fotos\/foto_3.jpg",
         "stats": {
             "rit": 48,
             "fin": 61,
@@ -870,7 +870,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/jpeg;base64,\/9j\/4AAQSkZJRgABAQAAAQABAAD\/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNj",
+        "foto": "",
         "stats": {
             "rit": 64,
             "fin": 64,
@@ -896,7 +896,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS0AAAFfCAYAAAAbCZokAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEE0AABBNAWeMAeAAAP+lSURBVHhe7P15vGVXWeePv\/d45nOnunPNldSQea5AgmFKJIASRWi1cca5xba\/KNjtQH+lu5WvtmL7a20EbZRGhFaUBCGQkIEASaVSqaQqVUlqHu48nvmcP",
+        "foto": "",
         "stats": {
             "rit": 30,
             "fin": 30,

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo_ifba_eunapolis.jpg" alt="Instituto Federal da Bahia - Campus Eunápolis" width="140">
+</p>
+
 # INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DA BAHIA (IFBA)
 ## CAMPUS EUNÁPOLIS
 ### CURSO SUPERIOR DE TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS (ADS) — 4º SEMESTRE

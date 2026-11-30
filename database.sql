@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS `jogadores` (
     `pais` VARCHAR(60) NOT NULL DEFAULT 'Brasil',
     `bandeira` VARCHAR(10) NOT NULL DEFAULT 'BR',
     `time_origem` VARCHAR(100) NOT NULL DEFAULT 'IFBA Eunápolis',
-    `foto` VARCHAR(255) NULL,
+    `foto` MEDIUMTEXT NULL,
     `rit` INT NOT NULL DEFAULT 70,
     `fin` INT NOT NULL DEFAULT 70,
     `pas` INT NOT NULL DEFAULT 70,
