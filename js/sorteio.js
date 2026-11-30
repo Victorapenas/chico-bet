@@ -1,9 +1,37 @@
 /**
- * sorteio.js — Módulo de Sorteio de Times do Chico B.E.T
- * IFBA Campus Eunápolis (ADS, 4º Semestre)
- *
- * Módulo puro sem dependências externas.
- * Funciona tanto no Node.js quanto no Navegador.
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
+ * 
+ * ARQUIVO: sorteio.js (e js/sorteio.js)
+ * CAMADA: Lógica de Negócio e Algoritmos Puros (Domain Logic / Core Engine)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Victor Hugo Santana Sousa (Líder Técnico & Engenharia dos Algoritmos Snake-Draft e 2-Opt)
+ *   -> O que quis fazer: Desenvolveu o núcleo matemático de balanceamento. Implementou a
+ *      distribuição em serpente (Snake Draft) ordenada por Overall (OVR) combinada com uma
+ *      otimização local heurística de trocas (2-Opt Swaps) com 600 iterações. Seu objetivo
+ *      foi assegurar que a disparidade entre times seja mínima (< 1.0 OVR) e que a formação
+ *      oficial 1-2-2-1 (1 GOL, 2 ZAG, 2 ALA, 1 ATA) seja estritamente atendida.
+ * 
+ * - Paulo César Barreto Amaral (Modelagem do Algoritmo de Goleiros & Fila de Espera)
+ *   -> O que quis fazer: Projetou o tratamento inteligente de goleiros (modos com goleiro fixo,
+ *      rodízio interno no gol ou goleiro externo), a alocação de goleiros excedentes na linha
+ *      segundo sua aptidão secundária, e o controle da fila de espera oficial com desempate
+ *      por jogosForaSeguidos.
+ * 
+ * - Francisco Simão Escrita António (Regras de Rodízio Individual e Revezamento de Atletas)
+ *   -> O que quis fazer: Estruturou o motor de escala de revezamento individual por partida,
+ *      implementando a regra de ouro do baba do IFBA: "Convidado reveza com convidado; se não
+ *      houver outro convidado, reveza com o fixo". Garantiu que todos os atletas revezem e
+ *      que a formação 1-2-2-1 seja reescalada a cada rodada de trocas.
+ * 
+ * PADRÃO ARQUITETURAL:
+ * - Módulo Universal (UMD): Executa tanto em Node.js (testes automatizados) quanto no Navegador.
+ * - Código Puro e Idempotente: Sem dependências externas, previsível e com suporte a seed RNG.
+ * ============================================================================
  */
 
 (function (root, factory) {

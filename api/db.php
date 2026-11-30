@@ -1,8 +1,24 @@
 <?php
 /**
- * api/db.php — Módulo Central de Conexão com Banco de Dados (PDO)
- * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
- * IFBA Campus Eunápolis - ADS 4º Semestre
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
+ * 
+ * ARQUIVO: api/db.php
+ * CAMADA: Acesso a Dados e Persistência Relacional (Database Access Layer - DAL)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Victor Hugo Santana Sousa & Lucas de Oliveira Figueiredo
+ *   -> O que quiseram fazer: Implementaram a classe Database com padrão de projeto
+ *      Singleton, garantindo uma única instância ativa de conexão PDO (PHP Data Objects)
+ *      com o MySQL na porta 3306. Configuraram charset UTF-8mb4 para preservar nomes
+ *      e apelidos com acentuação da língua portuguesa, desativaram a emulação de
+ *      prepared statements para assegurar máxima proteção contra injeções SQL e
+ *      incorporaram rotina auto-recuperativa que inicializa o banco `chico_bet` caso
+ *      ele ainda não exista no ambiente.
+ * ============================================================================
  */
 
 class Database {
@@ -14,7 +30,7 @@ class Database {
     private static $pdo = null;
 
     /**
-     * Retorna a instância única de PDO (Singleton)
+     * Retorna a instÃ¢ncia Ãºnica de PDO (Singleton)
      */
     public static function getConnection() {
         if (self::$pdo === null) {
@@ -28,7 +44,7 @@ class Database {
             try {
                 self::$pdo = new PDO($dsn, self::$username, self::$password, $options);
             } catch (PDOException $e) {
-                // Se o banco ainda não existe, tenta conectar sem dbname para permitir setup
+                // Se o banco ainda nÃ£o existe, tenta conectar sem dbname para permitir setup
                 try {
                     $dsnBase = "mysql:host=" . self::$host . ";port=" . self::$port . ";charset=utf8mb4";
                     $pdoBase = new PDO($dsnBase, self::$username, self::$password, $options);
@@ -38,7 +54,7 @@ class Database {
                     http_response_code(500);
                     echo json_encode([
                         'status' => 'erro',
-                        'mensagem' => 'Falha na conexão com o banco de dados MySQL: ' . $ex->getMessage()
+                        'mensagem' => 'Falha na conexÃ£o com o banco de dados MySQL: ' . $ex->getMessage()
                     ], JSON_UNESCAPED_UNICODE);
                     exit();
                 }
@@ -49,7 +65,7 @@ class Database {
     }
 
     /**
-     * Registra log de auditoria e segurança
+     * Registra log de auditoria e seguranÃ§a
      */
     public static function logSeguranca($acao, $email, $sucesso, $mensagem = '') {
         try {
@@ -58,8 +74,8 @@ class Database {
             $stmt = $pdo->prepare("INSERT INTO logs_seguranca (acao, email, ip, sucesso, mensagem) VALUES (?, ?, ?, ?, ?)");
             $stmt->execute([$acao, $email, $ip, $sucesso ? 1 : 0, $mensagem]);
         } catch (Exception $e) {
-            // Log silencioso para não interromper fluxo principal
-            error_log("Erro ao salvar log de segurança: " . $e->getMessage());
+            // Log silencioso para nÃ£o interromper fluxo principal
+            error_log("Erro ao salvar log de seguranÃ§a: " . $e->getMessage());
         }
     }
 }

@@ -1,8 +1,26 @@
 <?php
 /**
- * api/jogadores.php — API REST em PHP com PDO e MySQL
- * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
- * IFBA Campus Eunápolis (ADS, 4º Semestre)
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
+ * 
+ * ARQUIVO: api/jogadores.php
+ * CAMADA: API RESTful de Gestão do Elenco (CRUD Controller)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Ana Beatriz de Andrade Casiano & Daniele Soares de Araujo
+ *   -> O que quiseram fazer: Construíram os endpoints RESTful para o CRUD dos 35 atletas
+ *      do elenco oficial (34 estudantes de ADS + Profª Cris Linhares).
+ *      Implementaram os verbos HTTP semânticos:
+ *      - GET: Recupera atletas cadastrados no MySQL com suas cartas FUT;
+ *      - POST: Cadastra novo atleta com cálculo ponderado de Overall (OVR) por posição;
+ *      - PUT: Atualiza estatísticas (RIT, FIN, PAS, DRI, DEF, FIS) e dados cadastrais;
+ *      - DELETE: Exclui atletas com verificação de integridade e retorno de status HTTP 200;
+ *      - Resiliência: Mecanismo de fallback transparente para o arquivo data/jogadores.json
+ *        garantindo alta disponibilidade da aplicação.
+ * ============================================================================
  */
 
 require_once __DIR__ . '/db.php';
@@ -21,7 +39,7 @@ try {
     $pdo = Database::getConnection();
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['status' => 'erro', 'mensagem' => 'Erro de conexão com o banco de dados SQL: ' . $e->getMessage()]);
+    echo json_encode(['status' => 'erro', 'mensagem' => 'Erro de conexÃ£o com o banco de dados SQL: ' . $e->getMessage()]);
     exit();
 }
 
@@ -29,7 +47,7 @@ $metodo = $_SERVER['REQUEST_METHOD'];
 
 switch ($metodo) {
     case 'GET':
-        // Consulta todos os atletas ou atleta específico por ID
+        // Consulta todos os atletas ou atleta especÃ­fico por ID
         $id = $_GET['id'] ?? null;
 
         if ($id) {
@@ -39,7 +57,7 @@ switch ($metodo) {
 
             if (!$j) {
                 http_response_code(404);
-                echo json_encode(['status' => 'erro', 'mensagem' => 'Atleta não encontrado no banco de dados.']);
+                echo json_encode(['status' => 'erro', 'mensagem' => 'Atleta nÃ£o encontrado no banco de dados.']);
                 exit();
             }
 
@@ -67,11 +85,11 @@ switch ($metodo) {
 
         if (!$input) {
             http_response_code(400);
-            echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON inválidos ou vazios.']);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON invÃ¡lidos ou vazios.']);
             exit();
         }
 
-        // Caso 1: Sincronização em lote (array direto ou { elencoCompleto: [...] })
+        // Caso 1: SincronizaÃ§Ã£o em lote (array direto ou { elencoCompleto: [...] })
         $listaParaSalvar = null;
         if (isset($input['elencoCompleto']) && is_array($input['elencoCompleto'])) {
             $listaParaSalvar = $input['elencoCompleto'];
@@ -122,7 +140,7 @@ switch ($metodo) {
 
                 $pdo->commit();
 
-                // Mantém backup local em data/jogadores.json para redundância
+                // MantÃ©m backup local em data/jogadores.json para redundÃ¢ncia
                 salvarBackupJson($listaParaSalvar);
 
                 echo json_encode([
@@ -141,11 +159,11 @@ switch ($metodo) {
         }
 
         // Caso 2: Atleta individual (Cadastrar ou Atualizar)
-        // Validação de dados (Requisito 10 do projeto)
+        // ValidaÃ§Ã£o de dados (Requisito 10 do projeto)
         $nome = trim($input['nome'] ?? '');
         if (empty($nome)) {
             http_response_code(422);
-            echo json_encode(['status' => 'erro', 'mensagem' => 'O nome do atleta é obrigatório e não pode ser vazio.']);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'O nome do atleta Ã© obrigatÃ³rio e nÃ£o pode ser vazio.']);
             exit();
         }
 
@@ -215,7 +233,7 @@ switch ($metodo) {
 
         if (!$id) {
             http_response_code(400);
-            echo json_encode(['status' => 'erro', 'mensagem' => 'ID do atleta não informado para exclusão.']);
+            echo json_encode(['status' => 'erro', 'mensagem' => 'ID do atleta nÃ£o informado para exclusÃ£o.']);
             exit();
         }
 
@@ -227,7 +245,7 @@ switch ($metodo) {
 
             if (!$existente) {
                 http_response_code(404);
-                echo json_encode(['status' => 'erro', 'mensagem' => 'Atleta não encontrado no banco de dados.']);
+                echo json_encode(['status' => 'erro', 'mensagem' => 'Atleta nÃ£o encontrado no banco de dados.']);
                 exit();
             }
 
@@ -252,12 +270,12 @@ switch ($metodo) {
 
     default:
         http_response_code(405);
-        echo json_encode(['status' => 'erro', 'mensagem' => 'Método HTTP ' . $metodo . ' não permitido.']);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'MÃ©todo HTTP ' . $metodo . ' nÃ£o permitido.']);
         break;
 }
 
 /**
- * Converte a linha do banco para a estrutura JSON compatível com o frontend
+ * Converte a linha do banco para a estrutura JSON compatÃ­vel com o frontend
  */
 function formatarJogador($row) {
     if (!$row) return null;
@@ -290,7 +308,7 @@ function formatarJogador($row) {
 }
 
 /**
- * Normaliza os parâmetros de entrada para inserção/atualização no banco
+ * Normaliza os parÃ¢metros de entrada para inserÃ§Ã£o/atualizaÃ§Ã£o no banco
  */
 function normalizarCamposParaSalvar($input, $idForcado = null) {
     $stats = $input['stats'] ?? [];
@@ -308,10 +326,10 @@ function normalizarCamposParaSalvar($input, $idForcado = null) {
         ':perna' => $input['perna'] ?? 'R',
         ':status' => $input['status'] ?? ($input['categoria'] ?? 'mensalista'),
         ':categoria' => $input['categoria'] ?? ($input['status'] ?? 'mensalista'),
-        ':origem' => trim($input['origem'] ?? 'Eunápolis'),
+        ':origem' => trim($input['origem'] ?? 'EunÃ¡polis'),
         ':pais' => $input['pais'] ?? 'Brasil',
         ':bandeira' => $input['bandeira'] ?? 'BR',
-        ':time' => $input['time'] ?? 'IFBA Eunápolis',
+        ':time' => $input['time'] ?? 'IFBA EunÃ¡polis',
         ':foto' => $input['foto'] ?? '',
         ':rit' => intval($stats['rit'] ?? 70),
         ':fin' => intval($stats['fin'] ?? 70),

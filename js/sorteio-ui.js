@@ -1,7 +1,28 @@
 ﻿/**
- * js/sorteio-ui.js — Interface do Usuário do Sorteio do Chico B.E.T
- * Conecta os controles visuais ao motor de sorteio puro (sorteio.js)
- * IFBA Campus Eunápolis (ADS - 4º Semestre)
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
+ * 
+ * ARQUIVO: js/sorteio-ui.js
+ * CAMADA: Interface do Usuário, Renderização Tática e Controle do Sorteio (UI Layer)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Kauan Bento Cerqueira (Designer de Interface & Experiência do Usuário - UI/UX)
+ *   -> O que quis fazer: Projetou o campo tático 1-2-2-1 responsivo, os slots de jogadores
+ *      com fotos e badges de posição, o destaque visual dourado do goleiro e a exibição
+ *      elegante de vagas abertas (círculos tracejados) quando o time joga com elenco reduzido.
+ * 
+ * - Yan Cristiano Oliveira Lacerda (Interatividade DOM, Controles & Escala de Revezamento)
+ *   -> O que quis fazer: Implementou os seletores dinâmicos de time e de partida/rodada no campo,
+ *      os accordions colapsáveis de substituições por equipe, o compartilhamento da escalação
+ *      formatada no WhatsApp e os disparadores de confirmação de presença do elenco.
+ * 
+ * PADRÃO ARQUITETURAL:
+ * - Separação Estrita de Responsabilidades: Não calcula sorteio; consome a API do motor Sorteio
+ *   e manipula o DOM do navegador de forma reativa e modular.
+ * ============================================================================
  */
 
 var confirmadosIds = new Set();
@@ -697,14 +718,15 @@ function desenharCampo7a0(time, rodadaIndex) {
   });
   if (alas.length===2 && alas[0].perna==="L" && alas[1].perna!=="L") { var ta=alas[0]; alas[0]=alas[1]; alas[1]=ta; }
 
-  /* 6. Monta os slots 1-2-2-1 */
-  var slots = [];
-  if (gol)     slots.push({ a:gol,     c:"pos-gol",   lbl:"GOL" });
-  if (zags[0]) slots.push({ a:zags[0], c:"pos-zag-e", lbl:"ZAG" });
-  if (zags[1]) slots.push({ a:zags[1], c:"pos-zag-d", lbl:"ZAG" });
-  if (alas[0]) slots.push({ a:alas[0], c:"pos-ala-e", lbl:"ALA" });
-  if (alas[1]) slots.push({ a:alas[1], c:"pos-ala-d", lbl:"ALA" });
-  if (ata)     slots.push({ a:ata,     c:"pos-ata",   lbl:"ATA" });
+  /* 6. Monta SEMPRE os 6 slots da formação oficial 1-2-2-1 (se faltar atleta, exibe vaga vazia) */
+  var slots = [
+    { a: gol,       c: "pos-gol",   lbl: "GOL" },
+    { a: zags[0],   c: "pos-zag-e", lbl: "ZAG" },
+    { a: zags[1],   c: "pos-zag-d", lbl: "ZAG" },
+    { a: alas[0],   c: "pos-ala-e", lbl: "ALA" },
+    { a: alas[1],   c: "pos-ala-d", lbl: "ALA" },
+    { a: ata,       c: "pos-ata",   lbl: "ATA" }
+  ];
 
   /* 7. Banner banco / rodizio */
   var modoGoleiro = (document.getElementById("cfg-modo-goleiro")||{}).value || "com";
@@ -719,28 +741,43 @@ function desenharCampo7a0(time, rodadaIndex) {
             (rodadaIndex+1) + ' &bull; Banco: ' + nBanco + '</div>';
   }
 
-  /* 8. Renderiza slots */
+  /* 8. Renderiza slots — com Atleta ou Vaga Vazia tracejada */
   for (var i=0; i<slots.length; i++) {
     var s = slots[i];
     var at = s.a;
-    var foto = urlFoto(at.foto);
-    var isGk = s.lbl === "GOL";
-    var eClass = "encaixe-" + (at.encaixe||"principal");
 
-    html +=
-      '<div class="slot ' + s.c + (isGk ? ' slot-gk' : '') + '">' +
-        '<div class="slot-photo">' +
-          (foto
-            ? '<img src="' + foto + '" alt="' + (at.apelido||at.nome) + '">'
-            : '<span style="color:#fff;font-size:0.85rem;font-weight:900;display:flex;align-items:center;justify-content:center;height:100%;">' + s.lbl + '</span>'
-          ) +
-        '</div>' +
-        '<div class="slot-tag">' +
-          (at.apelido||at.nome.split(" ")[0]) +
-          '<span class="tag-ovr">' + at.ovr + '</span>' +
-          '<span class="encaixe-badge ' + eClass + '">' + s.lbl + '</span>' +
-        '</div>' +
-      '</div>';
+    if (at) {
+      var foto = urlFoto(at.foto);
+      var isGk = s.lbl === "GOL";
+      var eClass = "encaixe-" + (at.encaixe||"principal");
+
+      html +=
+        '<div class="slot ' + s.c + (isGk ? ' slot-gk' : '') + '">' +
+          '<div class="slot-photo">' +
+            (foto
+              ? '<img src="' + foto + '" alt="' + (at.apelido||at.nome) + '">'
+              : '<span style="color:#fff;font-size:0.85rem;font-weight:900;display:flex;align-items:center;justify-content:center;height:100%;">' + s.lbl + '</span>'
+            ) +
+          '</div>' +
+          '<div class="slot-tag">' +
+            (at.apelido||at.nome.split(" ")[0]) +
+            '<span class="tag-ovr">' + at.ovr + '</span>' +
+            '<span class="encaixe-badge ' + eClass + '">' + s.lbl + '</span>' +
+          '</div>' +
+        '</div>';
+    } else {
+      // Vaga aberta na formação oficial (para times reduzidos)
+      html +=
+        '<div class="slot ' + s.c + ' slot-vazio">' +
+          '<div class="slot-photo empty">' +
+            '<span style="color:rgba(255,255,255,0.7);font-size:0.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;height:100%;">' + s.lbl + '</span>' +
+          '</div>' +
+          '<div class="slot-tag slot-tag-empty">' +
+            '<span style="opacity:0.7;font-size:0.65rem;">Vago</span>' +
+            '<span class="encaixe-badge" style="background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);margin-left:3px;font-size:0.65rem;">' + s.lbl + '</span>' +
+          '</div>' +
+        '</div>';
+    }
   }
 
   pitch.innerHTML = html;

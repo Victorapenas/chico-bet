@@ -1,22 +1,31 @@
 <?php
 /**
- * api/auth.php — Módulo de Autenticação, Autorização e Segurança
- * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
- * IFBA Campus Eunápolis (ADS, 4º Semestre)
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
  * 
- * Atende aos requisitos:
- * - Autenticação & Autorização
- * - Criptografia de senhas (password_hash/password_verify)
- * - Sessões e Tokens de Acesso
- * - Validação de entradas (campos vazios, formato de e-mail, duplicidade)
- * - Auditoria em logs_seguranca
+ * ARQUIVO: api/auth.php
+ * CAMADA: Autenticação, Controle de Sessão e Segurança (Auth Controller)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Victor Hugo Santana Sousa & Lucas de Oliveira Figueiredo
+ *   -> O que quiseram fazer: Desenvolveram o subsistema completo de controle de acesso:
+ *      1. Login seguro com verificação de hash Bcrypt via password_verify();
+ *      2. Cadastro de discentes/organizadores com validação de formato e unicidade de e-mail;
+ *      3. Fluxo de recuperação de senha com código temporário de 6 dígitos que, em
+ *         ambiente de desenvolvimento local (localhost / 127.0.0.1), é retornado
+ *         diretamente na API com aviso amigável, permitindo teste imediato sem depender de SMTP;
+ *      4. Registro de auditoria na tabela `logs_seguranca` gravando IP, e-mail e resultado.
+ * ============================================================================
  */
 
 date_default_timezone_set('America/Sao_Paulo');
 
 require_once __DIR__ . '/db.php';
 
-// Inicia sessão de forma segura
+// Inicia sessÃ£o de forma segura
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', 1);
     ini_set('session.use_only_cookies', 1);
@@ -45,7 +54,7 @@ $action = $_GET['action'] ?? ($_POST['action'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'];
 
 // =========================================================================
-// 1. ENDPOINT: LOGIN (Autenticação)
+// 1. ENDPOINT: LOGIN (AutenticaÃ§Ã£o)
 // =========================================================================
 if ($action === 'login' && $metodo === 'POST') {
     $raw = file_get_contents('php://input');
@@ -54,59 +63,59 @@ if ($action === 'login' && $metodo === 'POST') {
     $email = trim($input['email'] ?? '');
     $senha = trim($input['senha'] ?? '');
 
-    // Validação 1: Campos vazios
+    // ValidaÃ§Ã£o 1: Campos vazios
     if (empty($email) || empty($senha)) {
         http_response_code(400);
         Database::logSeguranca('LOGIN_FALHA', $email, false, 'Campos vazios no login');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'CAMPOS_VAZIOS',
-            'mensagem' => 'E-mail e senha são obrigatórios.'
+            'mensagem' => 'E-mail e senha sÃ£o obrigatÃ³rios.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Validação 2: Formato de e-mail
+    // ValidaÃ§Ã£o 2: Formato de e-mail
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         http_response_code(400);
-        Database::logSeguranca('LOGIN_FALHA', $email, false, 'Formato de e-mail inválido');
+        Database::logSeguranca('LOGIN_FALHA', $email, false, 'Formato de e-mail invÃ¡lido');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'EMAIL_INVALIDO',
-            'mensagem' => 'O endereço de e-mail informado é inválido.'
+            'mensagem' => 'O endereÃ§o de e-mail informado Ã© invÃ¡lido.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Consulta usuário no banco
+    // Consulta usuÃ¡rio no banco
     $stmt = $pdo->prepare("SELECT id, nome, email, senha, nivel, status FROM usuarios WHERE email = ?");
     $stmt->execute([$email]);
     $usuario = $stmt->fetch();
 
-    // Validação 3: Usuário inexistente ou status inativo
+    // ValidaÃ§Ã£o 3: UsuÃ¡rio inexistente ou status inativo
     if (!$usuario) {
         http_response_code(401);
-        Database::logSeguranca('LOGIN_FALHA', $email, false, 'Usuário inexistente');
+        Database::logSeguranca('LOGIN_FALHA', $email, false, 'UsuÃ¡rio inexistente');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'CREDENCIAIS_INCORRETAS',
-            'mensagem' => 'Credenciais inválidas: e-mail ou senha incorretos.'
+            'mensagem' => 'Credenciais invÃ¡lidas: e-mail ou senha incorretos.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
     if ($usuario['status'] !== 'ativo') {
         http_response_code(403);
-        Database::logSeguranca('LOGIN_BLOQUEADO', $email, false, 'Usuário inativo');
+        Database::logSeguranca('LOGIN_BLOQUEADO', $email, false, 'UsuÃ¡rio inativo');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'CONTA_INATIVA',
-            'mensagem' => 'Esta conta de usuário está inativa. Contate o suporte.'
+            'mensagem' => 'Esta conta de usuÃ¡rio estÃ¡ inativa. Contate o suporte.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Validação 4: Senha correta com password_verify
+    // ValidaÃ§Ã£o 4: Senha correta com password_verify
     if (!password_verify($senha, $usuario['senha'])) {
         http_response_code(401);
         Database::logSeguranca('LOGIN_FALHA', $email, false, 'Senha incorreta');
@@ -118,17 +127,17 @@ if ($action === 'login' && $metodo === 'POST') {
         exit();
     }
 
-    // Sucesso: registra sessão e log
+    // Sucesso: registra sessÃ£o e log
     $_SESSION['usuario_id'] = $usuario['id'];
     $_SESSION['usuario_nome'] = $usuario['nome'];
     $_SESSION['usuario_email'] = $usuario['email'];
     $_SESSION['usuario_nivel'] = $usuario['nivel'];
 
-    // Gera token de sessão seguro
+    // Gera token de sessÃ£o seguro
     $token = bin2hex(random_bytes(32));
     $_SESSION['token'] = $token;
 
-    // Atualiza data do último acesso
+    // Atualiza data do Ãºltimo acesso
     $updateStmt = $pdo->prepare("UPDATE usuarios SET ultimo_acesso = NOW() WHERE id = ?");
     $updateStmt->execute([$usuario['id']]);
 
@@ -149,7 +158,7 @@ if ($action === 'login' && $metodo === 'POST') {
 }
 
 // =========================================================================
-// 2. ENDPOINT: CADASTRO DE USUÁRIO (Registro)
+// 2. ENDPOINT: CADASTRO DE USUÃRIO (Registro)
 // =========================================================================
 if ($action === 'register' && $metodo === 'POST') {
     $raw = file_get_contents('php://input');
@@ -160,43 +169,43 @@ if ($action === 'register' && $metodo === 'POST') {
     $senha = trim($input['senha'] ?? '');
     $nivel = $input['nivel'] ?? 'organizador';
 
-    // Validação 1: Campos vazios
+    // ValidaÃ§Ã£o 1: Campos vazios
     if (empty($nome) || empty($email) || empty($senha)) {
         http_response_code(400);
         Database::logSeguranca('CADASTRO_FALHA', $email, false, 'Campos vazios no cadastro');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'CAMPOS_VAZIOS',
-            'mensagem' => 'Todos os campos (nome, e-mail e senha) são obrigatórios.'
+            'mensagem' => 'Todos os campos (nome, e-mail e senha) sÃ£o obrigatÃ³rios.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Validação 2: Formato de e-mail
+    // ValidaÃ§Ã£o 2: Formato de e-mail
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         http_response_code(400);
-        Database::logSeguranca('CADASTRO_FALHA', $email, false, 'E-mail inválido');
+        Database::logSeguranca('CADASTRO_FALHA', $email, false, 'E-mail invÃ¡lido');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'EMAIL_INVALIDO',
-            'mensagem' => 'O e-mail digitado não possui um formato válido.'
+            'mensagem' => 'O e-mail digitado nÃ£o possui um formato vÃ¡lido.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Validação 3: Tamanho mínimo da senha
+    // ValidaÃ§Ã£o 3: Tamanho mÃ­nimo da senha
     if (strlen($senha) < 6) {
         http_response_code(400);
         Database::logSeguranca('CADASTRO_FALHA', $email, false, 'Senha fraca/curta');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'SENHA_INADEQUADA',
-            'mensagem' => 'A senha deve conter no mínimo 6 caracteres.'
+            'mensagem' => 'A senha deve conter no mÃ­nimo 6 caracteres.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Validação 4: Dados duplicados (E-mail já existente)
+    // ValidaÃ§Ã£o 4: Dados duplicados (E-mail jÃ¡ existente)
     $stmtCheck = $pdo->prepare("SELECT id FROM usuarios WHERE email = ?");
     $stmtCheck->execute([$email]);
     if ($stmtCheck->fetch()) {
@@ -205,7 +214,7 @@ if ($action === 'register' && $metodo === 'POST') {
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'DADOS_DUPLICADOS',
-            'mensagem' => 'Este e-mail já está cadastrado no sistema.'
+            'mensagem' => 'Este e-mail jÃ¡ estÃ¡ cadastrado no sistema.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
@@ -221,7 +230,7 @@ if ($action === 'register' && $metodo === 'POST') {
         $stmtInsert->execute([$nome, $email, $senhaHash, $nivel]);
         $novoId = $pdo->lastInsertId();
 
-        Database::logSeguranca('CADASTRO_SUCESSO', $email, true, 'Usuário cadastrado com sucesso');
+        Database::logSeguranca('CADASTRO_SUCESSO', $email, true, 'UsuÃ¡rio cadastrado com sucesso');
 
         echo json_encode([
             'status' => 'sucesso',
@@ -237,13 +246,13 @@ if ($action === 'register' && $metodo === 'POST') {
 
     } catch (Exception $e) {
         http_response_code(500);
-        echo json_encode(['status' => 'erro', 'mensagem' => 'Falha ao salvar usuário: ' . $e->getMessage()]);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'Falha ao salvar usuÃ¡rio: ' . $e->getMessage()]);
         exit();
     }
 }
 
 // =========================================================================
-// 3. ENDPOINT: VERIFICAÇÃO DE SESSÃO ATUAL (Me)
+// 3. ENDPOINT: VERIFICAÃ‡ÃƒO DE SESSÃƒO ATUAL (Me)
 // =========================================================================
 if ($action === 'me' && $metodo === 'GET') {
     if (!empty($_SESSION['usuario_id'])) {
@@ -268,23 +277,23 @@ if ($action === 'me' && $metodo === 'GET') {
 }
 
 // =========================================================================
-// 4. ENDPOINT: LOGOUT (Encerrar Sessão)
+// 4. ENDPOINT: LOGOUT (Encerrar SessÃ£o)
 // =========================================================================
 if ($action === 'logout' && ($metodo === 'POST' || $metodo === 'GET')) {
     $email = $_SESSION['usuario_email'] ?? 'desconhecido';
     session_unset();
     session_destroy();
-    Database::logSeguranca('LOGOUT', $email, true, 'Sessão encerrada pelo usuário');
+    Database::logSeguranca('LOGOUT', $email, true, 'SessÃ£o encerrada pelo usuÃ¡rio');
 
     echo json_encode([
         'status' => 'sucesso',
-        'mensagem' => 'Sessão encerrada com sucesso.'
+        'mensagem' => 'SessÃ£o encerrada com sucesso.'
     ], JSON_UNESCAPED_UNICODE);
     exit();
 }
 
 // =========================================================================
-// 5. ENDPOINT: SOLICITAÇÃO DE CÓDIGO DE RECUPERAÇÃO (Ambiente Local / Simulação)
+// 5. ENDPOINT: SOLICITAÃ‡ÃƒO DE CÃ“DIGO DE RECUPERAÃ‡ÃƒO (Ambiente Local / SimulaÃ§Ã£o)
 // =========================================================================
 if ($action === 'request_recovery_code' && $metodo === 'POST') {
     $raw = file_get_contents('php://input');
@@ -298,7 +307,7 @@ if ($action === 'request_recovery_code' && $metodo === 'POST') {
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'CAMPOS_VAZIOS',
-            'mensagem' => 'Informe o endereço de e-mail cadastrado.'
+            'mensagem' => 'Informe o endereÃ§o de e-mail cadastrado.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
@@ -308,31 +317,31 @@ if ($action === 'request_recovery_code' && $metodo === 'POST') {
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'EMAIL_INVALIDO',
-            'mensagem' => 'O endereço de e-mail informado é inválido.'
+            'mensagem' => 'O endereÃ§o de e-mail informado Ã© invÃ¡lido.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Consulta se usuário existe
+    // Consulta se usuÃ¡rio existe
     $stmtUser = $pdo->prepare("SELECT id, nome, email FROM usuarios WHERE email = ?");
     $stmtUser->execute([$email]);
     $user = $stmtUser->fetch();
 
     if (!$user) {
         http_response_code(404);
-        Database::logSeguranca('SOLICITAR_CODIGO_FALHA', $email, false, 'E-mail não encontrado');
+        Database::logSeguranca('SOLICITAR_CODIGO_FALHA', $email, false, 'E-mail nÃ£o encontrado');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'USUARIO_INEXISTENTE',
-            'mensagem' => 'Nenhum usuário cadastrado foi localizado com este e-mail.'
+            'mensagem' => 'Nenhum usuÃ¡rio cadastrado foi localizado com este e-mail.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Gera código numérico de 6 dígitos
+    // Gera cÃ³digo numÃ©rico de 6 dÃ­gitos
     $codigo = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
-    // Salva o código com validade de 15 minutos
+    // Salva o cÃ³digo com validade de 15 minutos
     $stmtCode = $pdo->prepare("
         UPDATE usuarios 
         SET codigo_recuperacao = ?, codigo_expira_em = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
@@ -340,23 +349,23 @@ if ($action === 'request_recovery_code' && $metodo === 'POST') {
     ");
     $stmtCode->execute([$codigo, $user['id']]);
 
-    Database::logSeguranca('SOLICITAR_CODIGO_SUCESSO', $email, true, 'Código de recuperação gerado');
+    Database::logSeguranca('SOLICITAR_CODIGO_SUCESSO', $email, true, 'CÃ³digo de recuperaÃ§Ã£o gerado');
 
-    // Em ambiente local, devolve o código diretamente no payload para exibição imediata
+    // Em ambiente local, devolve o cÃ³digo diretamente no payload para exibiÃ§Ã£o imediata
     echo json_encode([
         'status' => 'sucesso',
-        'mensagem' => 'Código de verificação gerado com sucesso!',
+        'mensagem' => 'CÃ³digo de verificaÃ§Ã£o gerado com sucesso!',
         'codigo' => $codigo,
         'email' => $email,
         'nome' => $user['nome'],
         'ambiente' => 'local_demo',
-        'aviso' => 'Ambiente Local (Simulação): Seu código de recuperação é ' . $codigo . '. Digite-o abaixo junto com a sua nova senha.'
+        'aviso' => 'Ambiente Local (SimulaÃ§Ã£o): Seu cÃ³digo de recuperaÃ§Ã£o Ã© ' . $codigo . '. Digite-o abaixo junto com a sua nova senha.'
     ], JSON_UNESCAPED_UNICODE);
     exit();
 }
 
 // =========================================================================
-// 6. ENDPOINT: ESQUECIMENTO / REDEFINIÇÃO DE SENHA (Com ou Sem Código)
+// 6. ENDPOINT: ESQUECIMENTO / REDEFINIÃ‡ÃƒO DE SENHA (Com ou Sem CÃ³digo)
 // =========================================================================
 if (($action === 'forgot_password' || $action === 'reset_password_with_code') && $metodo === 'POST') {
     $raw = file_get_contents('php://input');
@@ -368,11 +377,11 @@ if (($action === 'forgot_password' || $action === 'reset_password_with_code') &&
 
     if (empty($email) || empty($novaSenha)) {
         http_response_code(400);
-        Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'Campos vazios na redefinição');
+        Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'Campos vazios na redefiniÃ§Ã£o');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'CAMPOS_VAZIOS',
-            'mensagem' => 'E-mail e nova senha são obrigatórios.'
+            'mensagem' => 'E-mail e nova senha sÃ£o obrigatÃ³rios.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
@@ -382,7 +391,7 @@ if (($action === 'forgot_password' || $action === 'reset_password_with_code') &&
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'EMAIL_INVALIDO',
-            'mensagem' => 'E-mail em formato inválido.'
+            'mensagem' => 'E-mail em formato invÃ¡lido.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
@@ -392,47 +401,47 @@ if (($action === 'forgot_password' || $action === 'reset_password_with_code') &&
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'SENHA_INADEQUADA',
-            'mensagem' => 'A nova senha deve ter no mínimo 6 caracteres.'
+            'mensagem' => 'A nova senha deve ter no mÃ­nimo 6 caracteres.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Verifica se usuário existe e se o código expirou segundo o relógio do banco
+    // Verifica se usuÃ¡rio existe e se o cÃ³digo expirou segundo o relÃ³gio do banco
     $stmtUser = $pdo->prepare("SELECT id, nome, codigo_recuperacao, (codigo_expira_em IS NOT NULL AND codigo_expira_em < NOW()) as expirado FROM usuarios WHERE email = ?");
     $stmtUser->execute([$email]);
     $user = $stmtUser->fetch();
 
     if (!$user) {
         http_response_code(404);
-        Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'E-mail inexistente para redefinição');
+        Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'E-mail inexistente para redefiniÃ§Ã£o');
         echo json_encode([
             'status' => 'erro',
             'codigo' => 'USUARIO_INEXISTENTE',
-            'mensagem' => 'Nenhum usuário cadastrado foi encontrado com este e-mail.'
+            'mensagem' => 'Nenhum usuÃ¡rio cadastrado foi encontrado com este e-mail.'
         ], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
-    // Se um código foi informado ou exigido, valida correspondência e validade
+    // Se um cÃ³digo foi informado ou exigido, valida correspondÃªncia e validade
     if (!empty($codigo)) {
         if ($user['codigo_recuperacao'] !== $codigo) {
             http_response_code(400);
-            Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'Código incorreto');
+            Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'CÃ³digo incorreto');
             echo json_encode([
                 'status' => 'erro',
                 'codigo' => 'CODIGO_INCORRETO',
-                'mensagem' => 'Código de verificação incorreto. Verifique o código exibido e tente novamente.'
+                'mensagem' => 'CÃ³digo de verificaÃ§Ã£o incorreto. Verifique o cÃ³digo exibido e tente novamente.'
             ], JSON_UNESCAPED_UNICODE);
             exit();
         }
 
         if (!empty($user['expirado']) && (int)$user['expirado'] === 1) {
             http_response_code(400);
-            Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'Código expirado');
+            Database::logSeguranca('REDEFINIR_SENHA_FALHA', $email, false, 'CÃ³digo expirado');
             echo json_encode([
                 'status' => 'erro',
                 'codigo' => 'CODIGO_EXPIRADO',
-                'mensagem' => 'O código de verificação expirou. Solicite um novo código.'
+                'mensagem' => 'O cÃ³digo de verificaÃ§Ã£o expirou. Solicite um novo cÃ³digo.'
             ], JSON_UNESCAPED_UNICODE);
             exit();
         }
@@ -450,10 +459,10 @@ if (($action === 'forgot_password' || $action === 'reset_password_with_code') &&
 
     echo json_encode([
         'status' => 'sucesso',
-        'mensagem' => 'Senha redefinida com sucesso! Você já pode entrar com a nova senha.'
+        'mensagem' => 'Senha redefinida com sucesso! VocÃª jÃ¡ pode entrar com a nova senha.'
     ], JSON_UNESCAPED_UNICODE);
     exit();
 }
 
 http_response_code(400);
-echo json_encode(['status' => 'erro', 'mensagem' => 'Ação não especificada ou inválida. Use ?action=login, register, forgot_password, me ou logout.']);
+echo json_encode(['status' => 'erro', 'mensagem' => 'AÃ§Ã£o nÃ£o especificada ou invÃ¡lida. Use ?action=login, register, forgot_password, me ou logout.']);

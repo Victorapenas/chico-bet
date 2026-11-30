@@ -1,8 +1,22 @@
 <?php
 /**
- * api/baba.php — API REST em PHP com PDO e MySQL para histórico de Babas
- * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
- * IFBA Campus Eunápolis (ADS, 4º Semestre)
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
+ * 
+ * ARQUIVO: api/baba.php
+ * CAMADA: Histórico de Babas e Persistência de Partidas (Session & Match Controller)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Ana Beatriz de Andrade Casiano & Daniele Soares de Araujo
+ *   -> O que quiseram fazer: Criaram a persistência atômica das sessões de baba no MySQL.
+ *      Na rota POST, abrem transação atômica (PDO::beginTransaction) para gravar de forma
+ *      íntegra a sessão na tabela `babas`, cada uma das equipes na tabela `baba_times` e
+ *      o cronograma de confrontos do rodízio na tabela `baba_partidas`.
+ *      Na rota GET, disponibilizam o histórico consolidado de confrontos e métricas.
+ * ============================================================================
  */
 
 require_once __DIR__ . '/db.php';
@@ -87,7 +101,7 @@ if ($metodo === 'GET') {
 
     } catch (Exception $e) {
         http_response_code(500);
-        echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao carregar histórico: ' . $e->getMessage()]);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'Erro ao carregar histÃ³rico: ' . $e->getMessage()]);
         exit();
     }
 }
@@ -98,16 +112,17 @@ if ($metodo === 'POST') {
 
     if (!$input) {
         http_response_code(400);
-        echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON inválidos']);
+        echo json_encode(['status' => 'erro', 'mensagem' => 'Dados JSON invÃ¡lidos']);
         exit();
     }
 
-    $times = $input['times'] ?? [];
-    $partidas = $input['partidas'] ?? [];
+    $res = $input['resultado'] ?? $input;
+    $times = $res['times'] ?? $input['times'] ?? [];
+    $partidas = $input['partidas'] ?? $res['partidas'] ?? [];
     $numTimes = count($times);
-    $diffOVR = floatval($input['diferencaOVR'] ?? 0);
-    $diffTit = floatval($input['diferencaTitulares'] ?? 0);
-    $modoGoleiro = $input['modoGoleiro'] ?? 'com';
+    $diffOVR = floatval($res['diferencaOVR'] ?? $input['diferencaOVR'] ?? 0);
+    $diffTit = floatval($res['diferencaTitulares'] ?? $input['diferencaTitulares'] ?? 0);
+    $modoGoleiro = $res['modoGoleiro'] ?? $input['modoGoleiro'] ?? 'com';
 
     $pdo->beginTransaction();
     try {
@@ -135,7 +150,7 @@ if ($metodo === 'POST') {
             ]);
         }
 
-        // 3. Insere as partidas do rodízio
+        // 3. Insere as partidas do rodÃ­zio
         $stmtPartida = $pdo->prepare("
             INSERT INTO baba_partidas (baba_id, numero_partida, time_a, time_b, goleiro_a, goleiro_b, detalhes_json)
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -176,7 +191,7 @@ if ($metodo === 'POST') {
         echo json_encode([
             'status' => 'sucesso',
             'origem' => 'mysql_pdo',
-            'mensagem' => 'Baba e rodízio salvos com sucesso no banco de dados!',
+            'mensagem' => 'Baba e rodÃ­zio salvos com sucesso no banco de dados!',
             'babaId' => $babaId
         ], JSON_UNESCAPED_UNICODE);
         exit();
@@ -190,4 +205,4 @@ if ($metodo === 'POST') {
 }
 
 http_response_code(405);
-echo json_encode(['status' => 'erro', 'mensagem' => 'Método não permitido']);
+echo json_encode(['status' => 'erro', 'mensagem' => 'MÃ©todo nÃ£o permitido']);
