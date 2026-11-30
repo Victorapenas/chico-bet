@@ -48,8 +48,8 @@ Certifique-se de ter instalado em sua máquina:
 #### Passo 1: Clonar o Repositório
 Abra o seu terminal (Prompt de Comando, PowerShell ou Terminal do Linux/Mac) e execute:
 ```bash
-git clone https://github.com/SEU_USUARIO/chico-bet.git
-cd "chico bet"
+git clone https://github.com/Victorapenas/chico-bet.git
+cd "chico-bet"
 ```
 *(Se você recebeu o projeto em arquivo `.zip`, basta extraí-lo em uma pasta e abrir o terminal dentro do diretório raiz).*
 
