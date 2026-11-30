@@ -1,6 +1,6 @@
 /**
  * auth.js — Gestão de Autenticação, Login, Cadastro e Sessão de Usuários
- * Projeto: Chico B.E.T (Balanceador de Equipes e Torneios)
+ * Projeto: Chico B.E.T (Balanceamento Estratégico de Times)
  * IFBA Campus Eunápolis (ADS, 4º Semestre)
  */
 

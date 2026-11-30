@@ -359,7 +359,7 @@ try {
 
         <!-- Ações do Rodapé -->
         <div class="result-footer" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-lg" id="btn-whats">Compartilhar Escalação no WhatsApp</button>
+          <button class="btn btn-primary btn-lg" id="btn-whats">Copiar e Compartilhar no WhatsApp</button>
           <button class="btn btn-secondary btn-lg" id="btn-fechar-baba" style="background:#0f766e; border-color:#14b8a6; color:#fff;">
             Encerrar Baba &amp; Salvar Histórico
           </button>
@@ -661,7 +661,7 @@ try {
   <script src="js/cartas.js"></script>
   <script src="js/cadastro.js"></script>
   <script src="sorteio.js"></script>
-  <script src="js/sorteio-ui.js"></script>
+  <script src="js/sorteio-ui.js?v=5"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,11 +1,11 @@
-# Chico B.E.T — Balanceador de Equipes e Torneios
+# Chico B.E.T — Balanceamento Estratégico de Times
 
 <p align="center">
   <img src="docs/logo_ifba_eunapolis.jpg" alt="IFBA Campus Eunápolis" width="110" style="margin-bottom: 10px;"><br>
   <img src="docs/screenshots/02_campo_tatico_1221.png" alt="Chico B.E.T - Campo Tático Oficial 1-2-2-1" width="650" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
 </p>
 
-O **Chico B.E.T** (**B**alanceador de **E**quipes e **T**orneios — carinhosamente apelidado no contexto do futebol amador como *Baba Equilibrado e Tático*) é uma plataforma web full-stack de engenharia de software desenvolvida para automatizar o sorteio matemático por Overall (OVR), gerenciar elencos com cartas gamificadas estilo EA Sports FC / FUTBIN, aplicar a formação tática oficial **1-2-2-1** e organizar a escala de rodízio justo de atletas e goleiros na quadra poliesportiva do **IFBA Campus Eunápolis**.
+O **Chico B.E.T** (**B**alanceamento **E**stratégico de **T**imes — carinhosamente apelidado no contexto do futebol amador como *Baba Equilibrado e Tático*) é uma plataforma web full-stack de engenharia de software desenvolvida para automatizar o sorteio matemático por Overall (OVR), gerenciar elencos com cartas gamificadas estilo EA Sports FC / FUTBIN, aplicar a formação tática oficial **1-2-2-1** e organizar a escala de rodízio justo de atletas e goleiros na quadra poliesportiva do **IFBA Campus Eunápolis**.
 
 ---
 

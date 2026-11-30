@@ -94,7 +94,7 @@
 ## 1. INTRODUÇÃO E JUSTIFICATIVA
 
 ### 1.1 Definição do Sistema e Acrônimo B.E.T
-O sistema denomina-se formalmente **Chico B.E.T**, no qual o acrônimo **B.E.T** significa **Balanceador de Equipes e Torneios** (adotando também, no jargão esportivo e descontraído dos discentes do IFBA, a denominação afetiva de *Baba Equilibrado e Tático*).
+O sistema denomina-se formalmente **Chico B.E.T**, no qual o acrônimo **B.E.T** significa **Balanceamento Estratégico de Times** (adotando também, no jargão esportivo e descontraído dos discentes do IFBA, a denominação afetiva de *Baba Equilibrado e Tático*).
 
 O software foi concebido como uma solução tecnológica full-stack de engenharia web voltada ao planejamento atlético, nivelamento de forças por habilidades técnicas e gestão automatizada de partidas de futebol amador na quadra poliesportiva do Instituto Federal de Educação, Ciência e Tecnologia da Bahia (IFBA), campus Eunápolis.
 

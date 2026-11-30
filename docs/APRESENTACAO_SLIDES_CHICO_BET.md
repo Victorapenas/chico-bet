@@ -10,7 +10,7 @@
 ## SLIDE 1 — CAPA INSTITUCIONAL
 
 ### ⚽ CHICO B.E.T
-#### **B**alanceador de **E**quipes e **T**orneios
+#### **B**alanceamento **E**stratégico de **T**imes
 *Solução Full-Stack para Gestão de Elenco, Cartas Estilo FUT e Sorteio Tático Inteligente 1-2-2-1*
 
 **Equipe de Discentes Autores (Turma ADS - 4º Semestre):**
@@ -26,7 +26,7 @@
 *Eunápolis - BA, 2026*
 
 > 🎙️ **O que falar neste slide:**  
-> *"Boa noite, professora Cris e colegas de turma! Hoje nossa equipe tem o prazer de apresentar o Chico B.E.T — sigla para Balanceador de Equipes e Torneios. Esse projeto nasceu de uma dor real nossa na quadra poliesportiva do IFBA: organizar o baba de forma rápida, justa, profissional e com a nossa resenha característica."*
+> *"Boa noite, professora Cris e colegas de turma! Hoje nossa equipe tem o prazer de apresentar o Chico B.E.T — sigla para Balanceamento Estratégico de Times. Esse projeto nasceu de uma dor real nossa na quadra poliesportiva do IFBA: organizar o baba de forma rápida, justa, profissional e com a nossa resenha característica."*
 
 ---
 

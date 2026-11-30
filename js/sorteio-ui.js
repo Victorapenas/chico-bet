@@ -1,6 +1,6 @@
 ﻿/**
  * ============================================================================
- * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * PROJETO CHICO B.E.T — BALANCEAMENTO ESTRATÉGICO DE TIMES (IFBA EUNÁPOLIS)
  * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
  * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
  * ============================================================================
@@ -820,39 +820,241 @@ function fecharBabaAtual() {
 }
 
 /**
- * Compartilhar Escalação Completa no WhatsApp
+ * Monta o texto plano formatado da escalação completa para WhatsApp
  */
-function compartilharWhatsApp() {
-  if (!resultadoAtual || !resultadoAtual.times || resultadoAtual.times.length === 0) return;
+function gerarTextoEscalacaoWhatsApp() {
+  if (!resultadoAtual || !resultadoAtual.times || resultadoAtual.times.length === 0) return "";
 
-  var msg = "*CHICO B.E.T — ESCALAÇÃO DO BABA DO IFBA EUNÁPOLIS*%0A";
-  msg += "Módulo Inteligente por OVR & Posições%0A%0A";
+  var linhas = [];
+  linhas.push("*CHICO B.E.T — ESCALAÇÃO DO BABA DO IFBA EUNÁPOLIS*");
+  linhas.push("Módulo Inteligente por OVR & Posições");
+  linhas.push("");
+
+  var ordemPos = { "GOL": 1, "ZAG": 2, "ALA": 3, "MEI": 3, "ATA": 4 };
 
   resultadoAtual.times.forEach(function(t) {
     var mediaW = t.mediaOVR !== undefined ? t.mediaOVR : (t.mediaGeral !== undefined ? t.mediaGeral : 0);
-    msg += "*" + t.nome.toUpperCase() + "* (Média: " + mediaW + " OVR)%0A";
-    var listaW = t.jogadores || t.titulares || [];
-    listaW.forEach(function(at) {
-      var tag = "[" + (at.papel || at.posicao) + "]";
-      msg += tag + " " + at.nome + " — " + at.ovr + " OVR%0A";
+    linhas.push("*" + t.nome.toUpperCase() + "* (Média: " + mediaW + " OVR)");
+
+    var listaW = (t.jogadores || t.titulares || []).slice();
+    listaW.sort(function(a, b) {
+      return (ordemPos[a.papel || a.posicao] || 9) - (ordemPos[b.papel || b.posicao] || 9);
     });
-    if (t.reservas && t.reservas.length > 0) {
-      msg += "_Reservas: " + t.reservas.map(function(r) { return r.nome; }).join(", ") + "_%0A";
+
+    var temGolNaLista = listaW.some(function(at) { return (at.papel || at.posicao) === "GOL"; });
+    if (!temGolNaLista && t.goleiro) {
+      var labelGk = t.goleiro.nome ? t.goleiro.nome : (t.goleiro.tipo === "rodizio" ? "Rodízio interno no time" : "");
+      if (labelGk) linhas.push("_Goleiro: " + labelGk + "_");
     }
-    msg += "%0A";
+
+    listaW.forEach(function(at) {
+      var posAt = at.papel || at.posicao || "";
+      var tag = posAt ? "[" + posAt + "] " : "";
+      linhas.push(tag + at.nome + (at.ovr !== undefined ? " — " + at.ovr + " OVR" : ""));
+    });
+
+    if (t.reservas && t.reservas.length > 0) {
+      linhas.push("_Reservas:_");
+      t.reservas.forEach(function(r) {
+        var posRes = r.papel || r.posicao || "";
+        var tagRes = posRes ? "[" + posRes + "] " : "";
+        linhas.push(tagRes + r.nome + (r.ovr !== undefined ? " — " + r.ovr + " OVR" : ""));
+      });
+    }
+    linhas.push("");
   });
 
-  if (partidasAtuais && partidasAtuais.length > 0) {
-    msg += "*RODÍZIO DAS PRIMEIRAS PARTIDAS:*%0A";
-    for (var i = 0; i < Math.min(4, partidasAtuais.length); i++) {
-      var p = partidasAtuais[i];
-      var gkA = p.goleiroTimeA || p.goleiroA || (p.goleiroObjA ? p.goleiroObjA.nome : 'Escalado');
-      var gkB = p.goleiroTimeB || p.goleiroB || (p.goleiroObjB ? p.goleiroObjB.nome : 'Escalado');
-      msg += "Jogo " + p.numero + ": " + p.timeA + " (" + gkA + ") x " + p.timeB + " (" + gkB + ")%0A";
-    }
-    msg += "%0A";
+  if (resultadoAtual.espera && resultadoAtual.espera.length > 0) {
+    linhas.push("*FILA DE ESPERA:*");
+    resultadoAtual.espera.forEach(function(esp, idx) {
+      linhas.push((idx + 1) + ". " + esp.nome + " (" + esp.posicao + ") — " + esp.ovr + " OVR");
+    });
+    linhas.push("");
   }
 
-  msg += "Local: Quadra Poliesportiva do IFBA Eunápolis";
-  window.open("https://api.whatsapp.com/send?text=" + msg, "_blank");
+  if (partidasAtuais && partidasAtuais.length > 0) {
+    linhas.push("*RODÍZIO DAS PRIMEIRAS PARTIDAS:*");
+    for (var i = 0; i < Math.min(4, partidasAtuais.length); i++) {
+      var p = partidasAtuais[i];
+      var gkA = p.goleiroTimeA || p.goleiroA || (p.goleiroObjA ? p.goleiroObjA.nome : "Escalado");
+      var gkB = p.goleiroTimeB || p.goleiroB || (p.goleiroObjB ? p.goleiroObjB.nome : "Escalado");
+      linhas.push("Jogo " + p.numero + ": " + p.timeA + " (" + gkA + ") x " + p.timeB + " (" + gkB + ")");
+    }
+    linhas.push("");
+  }
+
+  linhas.push("Local: Quadra Poliesportiva do IFBA Eunápolis");
+  return linhas.join("\n");
+}
+
+/**
+ * Fallback síncrono de cópia para a área de transferência (funciona em HTTP/LAN e antes de abrir abas)
+ */
+function copiarTextoSincrono(texto) {
+  try {
+    var textarea = document.createElement("textarea");
+    textarea.value = texto;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "0";
+    textarea.style.left = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, texto.length);
+    var sucesso = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return !!sucesso;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Feedback temporário no botão acionado
+ */
+function feedbackBotaoTemporario(btnId, textoTemporario) {
+  var btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (!btn.dataset.textoOriginal) {
+    btn.dataset.textoOriginal = btn.textContent;
+  }
+  btn.textContent = textoTemporario;
+  clearTimeout(btn._feedbackTimer);
+  btn._feedbackTimer = setTimeout(function() {
+    btn.textContent = btn.dataset.textoOriginal;
+  }, 2500);
+}
+
+/**
+ * Monta versão somente com times e reservas (sempre mantendo NOME COMPLETO e POSIÇÃO de todos)
+ */
+function gerarTextoTimesCompletosWhatsApp() {
+  if (!resultadoAtual || !resultadoAtual.times || resultadoAtual.times.length === 0) return "";
+
+  var linhas = [];
+  linhas.push("*CHICO B.E.T — ESCALAÇÃO DOS TIMES*");
+  linhas.push("");
+
+  var ordemPos = { "GOL": 1, "ZAG": 2, "ALA": 3, "MEI": 3, "ATA": 4 };
+
+  resultadoAtual.times.forEach(function(t) {
+    var mediaW = t.mediaOVR !== undefined ? t.mediaOVR : (t.mediaGeral !== undefined ? t.mediaGeral : 0);
+    linhas.push("*" + t.nome.toUpperCase() + "* (Média: " + mediaW + " OVR)");
+
+    var listaW = (t.jogadores || t.titulares || []).slice();
+    listaW.sort(function(a, b) {
+      return (ordemPos[a.papel || a.posicao] || 9) - (ordemPos[b.papel || b.posicao] || 9);
+    });
+
+    var temGolNaLista = listaW.some(function(at) { return (at.papel || at.posicao) === "GOL"; });
+    if (!temGolNaLista && t.goleiro) {
+      var labelGk = t.goleiro.nome ? t.goleiro.nome : (t.goleiro.tipo === "rodizio" ? "Rodízio interno no time" : "");
+      if (labelGk) linhas.push("_Goleiro: " + labelGk + "_");
+    }
+
+    listaW.forEach(function(at) {
+      var posAt = at.papel || at.posicao || "";
+      linhas.push((posAt ? "[" + posAt + "] " : "") + at.nome);
+    });
+
+    if (t.reservas && t.reservas.length > 0) {
+      linhas.push("_Reservas:_");
+      t.reservas.forEach(function(r) {
+        var posRes = r.papel || r.posicao || "";
+        linhas.push((posRes ? "[" + posRes + "] " : "") + r.nome);
+      });
+    }
+    linhas.push("");
+  });
+
+  if (resultadoAtual.espera && resultadoAtual.espera.length > 0) {
+    linhas.push("*FILA DE ESPERA:*");
+    resultadoAtual.espera.forEach(function(esp, idx) {
+      var posEsp = esp.papel || esp.posicao || "";
+      linhas.push((idx + 1) + ". " + (posEsp ? "[" + posEsp + "] " : "") + esp.nome);
+    });
+  }
+
+  return linhas.join("\n").trim();
+}
+
+/**
+ * Seleciona o texto para a URL do WhatsApp preservando SEMPRE nome completo e posição de titulares e reservas
+ */
+function gerarTextoSeguroParaUrlWhatsApp(textoCompleto) {
+  var LIMITE_ENCODED = 3800;
+  if (encodeURIComponent(textoCompleto).length <= LIMITE_ENCODED) {
+    return textoCompleto;
+  }
+  return gerarTextoTimesCompletosWhatsApp();
+}
+
+/**
+ * Copiar Escalação Completa para Colar/Salvar no WhatsApp
+ */
+function copiarEscalacaoWhatsApp() {
+  var texto = gerarTextoEscalacaoWhatsApp();
+  if (!texto) {
+    notify("Faça um sorteio primeiro para copiar os times.");
+    return;
+  }
+
+  var concluirCopia = function(ok) {
+    if (ok) {
+      feedbackBotaoTemporario("btn-whats", "Escalação Copiada!");
+      notify("Escalação copiada! Agora é só colar no WhatsApp (Ctrl+V).");
+    } else {
+      window.prompt("Copie a escalação abaixo (Ctrl+C) e cole no WhatsApp:", texto);
+    }
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function() {
+      concluirCopia(true);
+    }).catch(function() {
+      concluirCopia(copiarTextoSincrono(texto));
+    });
+  } else {
+    concluirCopia(copiarTextoSincrono(texto));
+  }
+}
+
+/**
+ * Copia a escalação completa para a área de transferência E abre o WhatsApp para encaminhar/compartilhar
+ */
+function compartilharWhatsApp() {
+  var textoCompleto = gerarTextoEscalacaoWhatsApp();
+  if (!textoCompleto) {
+    notify("Faça um sorteio primeiro para copiar e compartilhar os times.");
+    return;
+  }
+
+  // 1. Copia a escalação completa de forma síncrona (antes de abrir nova aba)
+  var copiado = copiarTextoSincrono(textoCompleto);
+  if (!copiado && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(textoCompleto).catch(function() {});
+    copiado = true;
+  }
+
+  feedbackBotaoTemporario("btn-whats", "Copiado! Abrindo WhatsApp...");
+  notify(copiado
+    ? "Times copiados! Abrindo o WhatsApp (você também pode colar com Ctrl+V)."
+    : "Abrindo o WhatsApp com os times...");
+
+  // 2. Abre o WhatsApp com texto seguro dentro do limite de URL (evita bloqueio/falha no Windows e Mobile)
+  var textoParaUrl = gerarTextoSeguroParaUrlWhatsApp(textoCompleto);
+  var urlWhats = "https://wa.me/?text=" + encodeURIComponent(textoParaUrl);
+
+  var novaAba = window.open(urlWhats, "_blank", "noopener,noreferrer");
+  if (!novaAba) {
+    var link = document.createElement("a");
+    link.href = urlWhats;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
 }

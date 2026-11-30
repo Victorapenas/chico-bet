@@ -419,7 +419,7 @@ html_content = f"""<!DOCTYPE html>
 
     <div class="capa-titulo-box">
       <div class="capa-titulo">ESPECIFICAÇÃO DE PROJETO DE SOFTWARE</div>
-      <div class="capa-subtitulo">SISTEMA CHICO B.E.T: BALANCEADOR DE EQUIPES E TORNEIOS</div>
+      <div class="capa-subtitulo">SISTEMA CHICO B.E.T: BALANCEAMENTO ESTRATÉGICO DE TIMES</div>
     </div>
 
     <div class="capa-autores-box">
@@ -483,7 +483,7 @@ html_content = f"""<!DOCTYPE html>
 
       <h3>2. Identificação do Projeto de Software</h3>
       <p class="sem-recuo"><strong>2.1. Nome Oficial:</strong> Chico B.E.T</p>
-      <p class="sem-recuo"><strong>2.2. Significado do Acrônimo:</strong> <strong>B</strong>alanceador de <strong>E</strong>quipes e <strong>T</strong>orneios (no jargão esportivo amador: <em>Baba Equilibrado e Tático</em>)</p>
+      <p class="sem-recuo"><strong>2.2. Significado do Acrônimo:</strong> <strong>B</strong>alanceamento <strong>E</strong>stratégico de <strong>T</strong>imes (no jargão esportivo amador: <em>Baba Equilibrado e Tático</em>)</p>
       <p class="sem-recuo"><strong>2.3. Natureza Tecnológica:</strong> Aplicação Web Full-Stack em Três Camadas (SPA + REST PHP 8.2 + MySQL Relacional)</p>
       <p class="sem-recuo"><strong>2.4. Repositório de Código:</strong> Projeto versionado e auditado com Git/GitHub</p>
 
@@ -567,7 +567,7 @@ html_content = f"""<!DOCTYPE html>
 
     <h3 class="subsection-title" id="sec-1-2">1.2 Definição Formal do Acrônimo B.E.T</h3>
     <p>
-      O sistema denomina-se formalmente <strong>Chico B.E.T</strong>, no qual o acrônimo <strong>B.E.T</strong> significa <strong>Balanceador de Equipes e Torneios</strong>. No ambiente descontraído da quadra, o termo é carinhosamente traduzido pelos estudantes como <em>Baba Equilibrado e Tático</em>. A plataforma une princípios científicos de otimização combinatória à estética esportiva gamificada do <em>EA Sports FC / FUTBIN</em>.
+      O sistema denomina-se formalmente <strong>Chico B.E.T</strong>, no qual o acrônimo <strong>B.E.T</strong> significa <strong>Balanceamento Estratégico de Times</strong>. No ambiente descontraído da quadra, o termo é carinhosamente traduzido pelos estudantes como <em>Baba Equilibrado e Tático</em>. A plataforma une princípios científicos de otimização combinatória à estética esportiva gamificada do <em>EA Sports FC / FUTBIN</em>.
     </p>
 
     <h3 class="subsection-title" id="sec-1-3">1.3 Objetivos do Projeto</h3>

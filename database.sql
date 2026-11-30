@@ -1,5 +1,5 @@
 -- =====================================================================
--- Banco de Dados Oficial: Chico B.E.T (Balanceador de Equipes e Torneios)
+-- Banco de Dados Oficial: Chico B.E.T (Balanceamento Estratégico de Times)
 -- Instituição: IFBA Campus Eunápolis - Curso ADS (4º Semestre)
 -- Disciplina: Programação Web | Profª: Ana Cristina Linhares
 -- =====================================================================
