@@ -112,10 +112,23 @@
         <button class="btn btn-primary" id="btn-novo-jogador">Cadastrar Atleta</button>
       </div>
 
-      <!-- Barra de Filtros e Busca -->
+      <!-- Barra de Filtros, Ordenação e Busca -->
       <div class="toolbar">
-        <div class="search-field">
-          <input type="text" id="busca-jogador" placeholder="Buscar atleta por nome ou apelido...">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <div class="search-field" style="flex: 1; min-width: 240px;">
+            <input type="text" id="busca-jogador" placeholder="Buscar atleta por nome ou apelido...">
+          </div>
+          <div class="sort-field" style="display: flex; align-items: center; gap: 8px;">
+            <label for="ordem-cartas" style="font-size: 0.82rem; color: var(--text-gray); font-weight: 600; white-space: nowrap;">Ordenar por:</label>
+            <select id="ordem-cartas" style="background: var(--bg-card); border: 1px solid var(--border); color: var(--text-white); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.85rem; outline: none; cursor: pointer;">
+              <option value="ovr-desc" selected>🏆 Maior OVR (Padrão FUT)</option>
+              <option value="ovr-asc">🔻 Menor OVR</option>
+              <option value="nome-asc">🔤 Nome (A - Z)</option>
+              <option value="nome-desc">🔤 Nome (Z - A)</option>
+              <option value="fintas-desc">★ Fintas / Drible (Mais Habilidosos)</option>
+              <option value="posicao">⚽ Posição Tática (GOL - ATA)</option>
+            </select>
+          </div>
         </div>
 
         <div class="filter-row">
@@ -127,6 +140,11 @@
           <button class="filter-pill" data-pos="ALA">Alas (ALA)</button>
           <button class="filter-pill" data-pos="MEI">Meio-Campo (MEI)</button>
           <button class="filter-pill" data-pos="ATA">Atacantes (ATA)</button>
+        </div>
+
+        <div style="font-size: 0.78rem; color: var(--text-gray); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span style="color: var(--gold); font-weight: 700;">💡 Legenda das Cartas:</span>
+          <span><strong>Pé:</strong> Perna Dominante (R = Destro, L = Canhoto) &bull; <strong>★ Fintas:</strong> Nível de habilidade de 1★ a 5★ (calculado pelo atributo Drible DRI) &bull; <strong>OVR:</strong> Pontuação Geral</span>
         </div>
       </div>
 

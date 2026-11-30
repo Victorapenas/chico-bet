@@ -255,17 +255,19 @@
   border: 1px solid #64748b;
 }
 
-/* === Rodapé Meta (estilo pill do FUTBIN: L | 4★ | 4★ | 87.0) === */
+/* === Rodapé Meta (estilo pill do FUTBIN: Pé: R | 4★ Fintas | 78 OVR) === */
 .card-meta-pill {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  background: rgba(0, 0, 0, 0.3);
+  justify-content: space-between;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-full);
-  padding: 2px 8px;
+  padding: 3px 8px;
   margin-top: 6px;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   font-weight: 800;
   color: #ffffff;
   position: relative;
@@ -274,6 +276,13 @@
 
 .meta-foot {
   color: var(--gold-light);
+  white-space: nowrap;
+}
+
+.meta-skills {
+  color: #fbbf24;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
 }
 
 .meta-ovr-tag {
@@ -281,7 +290,9 @@
   color: #0b1410;
   padding: 1px 5px;
   border-radius: 10px;
-  font-size: 0.68rem;
+  font-size: 0.65rem;
+  white-space: nowrap;
+  font-weight: 900;
 }
 
 /* === Ações sobrepostas ao hover === */

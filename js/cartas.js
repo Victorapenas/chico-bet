@@ -1,17 +1,48 @@
 /**
- * cartas.js — Renderização das cartas estilo EA Sports FC / FUTBIN
- *
- * Cada carta exibe:
- * - OVR e Posição no canto superior esquerdo
- * - Foto recortada (ou placeholder neutro com iniciais)
- * - Nome do atleta em caixa alta
- * - 6 atributos oficiais PT-BR: RIT, FIN, PAS, DRI, DEF, FIS
- * - Badges de Nacionalidade (Bandeira do Brasil ou Angola), Cidade de Origem e Escudo IFBA
- * - Barra meta no rodapé com Perna dominante e OVR
+ * ============================================================================
+ * PROJETO CHICO B.E.T — BALANCEADOR DE EQUIPES E TORNEIOS (IFBA EUNÁPOLIS)
+ * CURSO: ANÁLISE E DESENVOLVIMENTO DE SISTEMAS — 4º SEMESTRE
+ * DISCIPLINA: PROGRAMAÇÃO WEB | DOCENTE: PROFª ANA CRISTINA LINHARES
+ * ============================================================================
+ * 
+ * ARQUIVO: js/cartas.js
+ * CAMADA: Visualização Gamificada de Cartas e Catálogo FUT (FUT Cards UI)
+ * 
+ * RESPONSÁVEIS / ESTUDANTES:
+ * - Luís Roberto Barbosa Braga Almeida & Ellen Cristina Ferreira Bispo
+ *   -> O que quiseram fazer: Desenvolveram o catálogo gamificado de cartas dos 35 atletas
+ *      no padrão visual EA Sports FC / FUTBIN. Implementaram:
+ *      1. Ordenação inteligente por padrão (Maior OVR primeiro) e opções de ordenação
+ *         (Maior/Menor OVR, A-Z, Z-A, Posição e Fintas/Drible);
+ *      2. Cálculo dinâmico das estrelas de Fintas/Drible (1★ a 5★) a partir do atributo DRI,
+ *         dando significado técnico real e tooltip explicativo ao selo de habilidades;
+ *      3. Badges de nacionalidade, cidade de origem, categoria e perna dominante;
+ *      4. Modal de confirmação profissional para exclusão segura de atletas.
+ * ============================================================================
  */
 
 var filtroPosicao = "TODOS";
 var filtroBusca = "";
+var filtroOrdem = "ovr-desc"; // Padrão FUT: Maior OVR primeiro
+
+/**
+ * Calcula as estrelas de Fintas / Habilidade de Drible (1★ a 5★).
+ * No EA Sports FC / FIFA Ultimate Team, as estrelas avaliam o repertório técnico
+ * e drible do jogador, calculadas proporcionalmente ao atributo DRI (Drible):
+ * - DRI >= 85: 5★ (Driblador de elite / Fintas de alto nível)
+ * - DRI >= 75: 4★ (Fintas avançadas)
+ * - DRI >= 60: 3★ (Fintas intermediárias)
+ * - DRI >= 45: 2★ (Drible básico)
+ * - DRI < 45:  1★ (Pouco drible)
+ */
+function calcularEstrelasFintas(stats, ovr) {
+  var dri = (stats && typeof stats.dri === "number") ? stats.dri : (ovr || 70);
+  if (dri >= 85) return 5;
+  if (dri >= 75) return 4;
+  if (dri >= 60) return 3;
+  if (dri >= 45) return 2;
+  return 1;
+}
 
 function iniciarCartas() {
   // Filtros por posição
@@ -30,6 +61,15 @@ function iniciarCartas() {
   if (input) {
     input.addEventListener("input", function() {
       filtroBusca = input.value.toLowerCase().trim();
+      renderizarCartas();
+    });
+  }
+
+  // Seletor de ordenação de cartas
+  var selectOrdem = document.getElementById("ordem-cartas");
+  if (selectOrdem) {
+    selectOrdem.addEventListener("change", function() {
+      filtroOrdem = selectOrdem.value || "ovr-desc";
       renderizarCartas();
     });
   }
@@ -67,6 +107,35 @@ function renderizarCartas() {
     return;
   }
 
+  // Ordenação das cartas (Padrão: Maior OVR primeiro)
+  lista.sort(function(a, b) {
+    if (filtroOrdem === "ovr-desc") {
+      return (b.ovr || 0) - (a.ovr || 0);
+    } else if (filtroOrdem === "ovr-asc") {
+      return (a.ovr || 0) - (b.ovr || 0);
+    } else if (filtroOrdem === "nome-asc") {
+      var nomeA = (a.apelido || a.nome || "").toLowerCase();
+      var nomeB = (b.apelido || b.nome || "").toLowerCase();
+      return nomeA.localeCompare(nomeB);
+    } else if (filtroOrdem === "nome-desc") {
+      var nomeA = (a.apelido || a.nome || "").toLowerCase();
+      var nomeB = (b.apelido || b.nome || "").toLowerCase();
+      return nomeB.localeCompare(nomeA);
+    } else if (filtroOrdem === "fintas-desc") {
+      var driA = (a.stats && typeof a.stats.dri === "number") ? a.stats.dri : a.ovr;
+      var driB = (b.stats && typeof b.stats.dri === "number") ? b.stats.dri : b.ovr;
+      if (driB !== driA) return driB - driA;
+      return (b.ovr || 0) - (a.ovr || 0);
+    } else if (filtroOrdem === "posicao") {
+      var ordemPos = { "GOL": 1, "ZAG": 2, "ALA": 3, "MEI": 4, "ATA": 5 };
+      var pA = ordemPos[a.posicao] || 99;
+      var pB = ordemPos[b.posicao] || 99;
+      if (pA !== pB) return pA - pB;
+      return (b.ovr || 0) - (a.ovr || 0);
+    }
+    return (b.ovr || 0) - (a.ovr || 0);
+  });
+
   var html = "";
   for (var i = 0; i < lista.length; i++) {
     html += montarCartaHTML(lista[i]);
@@ -77,12 +146,17 @@ function renderizarCartas() {
 function montarCartaHTML(j) {
   var tier = tierDaCarta(j.ovr);
   var temFoto = j.foto && j.foto.trim() !== "";
-  var s = j.stats;
+  var s = j.stats || {};
 
   var bandeira = htmlBandeira(j.bandeira);
   var escudo = htmlEscudoTime(j.time);
   var origem = j.origem || "Eunápolis";
   var pernaLabel = j.perna === "L" ? "L" : (j.perna === "LR" ? "LR" : "R");
+  var pernaNome = j.perna === "L" ? "Canhoto (Pé Esquerdo)" : (j.perna === "LR" ? "Ambidestro (Ambos os Pés)" : "Destro (Pé Direito)");
+
+  // Cálculo das estrelas com base no atributo de drible
+  var estrelas = calcularEstrelasFintas(s, j.ovr);
+  var driVal = typeof s.dri === "number" ? s.dri : j.ovr;
 
   return '<div class="fut-card ' + tier + '">' +
     '<div class="card-actions">' +
@@ -101,12 +175,12 @@ function montarCartaHTML(j) {
       '<div class="card-player-name">' + (j.apelido || j.nome) + '</div>' +
     '</div>' +
     '<div class="card-stats">' +
-      '<div class="stat-item"><span class="stat-num">' + s.rit + '</span><span class="stat-abbr">RIT</span></div>' +
-      '<div class="stat-item"><span class="stat-num">' + s.dri + '</span><span class="stat-abbr">DRI</span></div>' +
-      '<div class="stat-item"><span class="stat-num">' + s.fin + '</span><span class="stat-abbr">FIN</span></div>' +
-      '<div class="stat-item"><span class="stat-num">' + s.def + '</span><span class="stat-abbr">DEF</span></div>' +
-      '<div class="stat-item"><span class="stat-num">' + s.pas + '</span><span class="stat-abbr">PAS</span></div>' +
-      '<div class="stat-item"><span class="stat-num">' + s.fis + '</span><span class="stat-abbr">FIS</span></div>' +
+      '<div class="stat-item"><span class="stat-num">' + (s.rit || 70) + '</span><span class="stat-abbr">RIT</span></div>' +
+      '<div class="stat-item"><span class="stat-num">' + (s.dri || 70) + '</span><span class="stat-abbr">DRI</span></div>' +
+      '<div class="stat-item"><span class="stat-num">' + (s.fin || 70) + '</span><span class="stat-abbr">FIN</span></div>' +
+      '<div class="stat-item"><span class="stat-num">' + (s.def || 70) + '</span><span class="stat-abbr">DEF</span></div>' +
+      '<div class="stat-item"><span class="stat-num">' + (s.pas || 70) + '</span><span class="stat-abbr">PAS</span></div>' +
+      '<div class="stat-item"><span class="stat-num">' + (s.fis || 70) + '</span><span class="stat-abbr">FIS</span></div>' +
     '</div>' +
     '<div class="card-badges-row">' +
       bandeira +
@@ -115,9 +189,9 @@ function montarCartaHTML(j) {
       '<span class="card-cat-badge cat-' + (j.categoria || 'mensalista') + '">' + (j.categoria === 'convidado' ? 'Conv.' : 'Mensal.') + '</span>' +
     '</div>' +
     '<div class="card-meta-pill">' +
-      '<span class="meta-foot">' + pernaLabel + '</span>' +
-      '<span>4★</span>' +
-      '<span class="meta-ovr-tag">' + j.ovr + '</span>' +
+      '<span class="meta-foot" title="Perna Dominante: ' + pernaNome + '">Pé: ' + pernaLabel + '</span>' +
+      '<span class="meta-skills" title="Fintas / Habilidade: ' + estrelas + ' estrelas (calculado pelo atributo Drible DRI ' + driVal + ')">' + estrelas + '★ Fintas</span>' +
+      '<span class="meta-ovr-tag" title="Overall Geral: ' + j.ovr + '">' + j.ovr + ' OVR</span>' +
     '</div>' +
   '</div>';
 }
