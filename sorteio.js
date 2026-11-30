@@ -48,7 +48,7 @@
       nome: j.nome || j.apelido || 'Jogador',
       apelido: j.apelido || j.nome || '',
       ovr: typeof j.ovr === 'number' ? j.ovr : (typeof j.overall === 'number' ? j.overall : 70),
-      posicao: (j.posicao || 'MEI').toUpperCase(),
+      posicao: (j.posicao || 'ALA').toUpperCase(),
       posicaoSecundaria: j.posicaoSecundaria ? j.posicaoSecundaria.toUpperCase() : null,
       status: j.status || j.categoria || 'mensalista',
       jogosForaSeguidos: parseInt(j.jogosForaSeguidos, 10) || 0,
@@ -382,6 +382,7 @@
       var mediasTit = [];
       var mediasTot = [];
       var penalidadePos = 0;
+      var pesoPos = typeof config.pesoPosicao === 'number' ? config.pesoPosicao : 0.25;
 
       for (var i = 0; i < numTimes; i++) {
         var tit = titularesArr[i].slice();
@@ -394,6 +395,14 @@
         var todos = tit.concat(reservasArr[i]);
         var mTot = calcularMedia(todos);
         mediasTot.push(mTot);
+
+        // Penalidade por desequilíbrio de posições na formação oficial (2 ZAG, 2 ALA, 1 ATA)
+        var countZag = tit.filter(function(j) { return j.posicao === 'ZAG' || j.posicaoSecundaria === 'ZAG'; }).length;
+        var countAta = tit.filter(function(j) { return j.posicao === 'ATA' || j.posicaoSecundaria === 'ATA'; }).length;
+        if (countZag === 0) penalidadePos += 2.0;
+        else if (countZag > 2) penalidadePos += 0.8 * (countZag - 2);
+        if (countAta === 0) penalidadePos += 2.0;
+        else if (countAta > 2) penalidadePos += 0.8 * (countAta - 2);
       }
 
       var maxTit = Math.max.apply(null, mediasTit);
@@ -407,7 +416,7 @@
       return {
         difTitulares: difTit,
         difTotal: difTot,
-        score: (difTit * 0.6) + (difTot * 0.4)
+        score: (difTit * 0.6) + (difTot * 0.4) + (penalidadePos * pesoPos)
       };
     }
 
@@ -479,21 +488,39 @@
         titularesFinais.push(gkJogador);
       }
 
-      var jogadoresLinhaTime = melhorEstadoTitulares[ti];
+      var jogadoresLinhaTime = melhorEstadoTitulares[ti].map(function (j) { return Object.assign({}, j); });
 
-      // Define as vagas da linha disponíveis para a quadra
-      // Padrão de 5 de linha: 2 ZAG, 2 ALA, 1 ATA (ou MEI)
+      // Se o time não possui goleiro fixo titular, escala 1 atleta para o gol para garantir a formação oficial (1 GOL + 5 Linha)
+      if (titularesFinais.length === 0 && jogadoresLinhaTime.length > 5) {
+        // Prioridade: quem tem GOL como secundária, ou por ciclo de gol, ou atleta de apoio
+        var candGk = jogadoresLinhaTime.slice().sort(function (a, b) {
+          var gkA = (a.posicaoSecundaria === 'GOL') ? 1 : 0;
+          var gkB = (b.posicaoSecundaria === 'GOL') ? 1 : 0;
+          if (gkB !== gkA) return gkB - gkA;
+          return (a.stats?.fin || a.ovr) - (b.stats?.fin || b.ovr);
+        });
+        var atletaGol = candGk[0];
+        jogadoresLinhaTime = jogadoresLinhaTime.filter(function (j) { return j.id !== atletaGol.id; });
+        var gkFormatado = Object.assign({}, atletaGol, {
+          papel: 'GOL',
+          encaixe: (atletaGol.posicao === 'GOL') ? 'principal' : ((atletaGol.posicaoSecundaria === 'GOL') ? 'secundaria' : 'fora')
+        });
+        titularesFinais.push(gkFormatado);
+      }
+
+      // Define as vagas da linha disponíveis para a quadra (Formação Oficial: 2 ZAG, 2 ALA, 1 ATA)
       var vagasLinhaDisponiveis = [];
-      var qtdVagasLinha = vagasLinhaPorTime[ti];
+      var qtdVagasLinha = jogadoresLinhaTime.length;
 
-      if (qtdVagasLinha === 5) {
+      if (qtdVagasLinha >= 5) {
+        // Formação oficial estrita da quadra do IFBA: 2 Zagueiros, 2 Alas e 1 Centroavante
         vagasLinhaDisponiveis = ['ZAG', 'ZAG', 'ALA', 'ALA', 'ATA'];
       } else if (qtdVagasLinha === 4) {
-        vagasLinhaDisponiveis = ['ZAG', 'ALA', 'ALA', 'ATA'];
-      } else if (qtdVagasLinha === 6) {
-        vagasLinhaDisponiveis = ['ZAG', 'ZAG', 'ALA', 'ALA', 'MEI', 'ATA'];
+        vagasLinhaDisponiveis = ['ZAG', 'ZAG', 'ALA', 'ATA'];
+      } else if (qtdVagasLinha === 3) {
+        vagasLinhaDisponiveis = ['ZAG', 'ALA', 'ATA'];
       } else {
-        var base = ['ZAG', 'ALA', 'ALA', 'MEI', 'ATA', 'ZAG', 'ALA', 'MEI'];
+        var base = ['ZAG', 'ZAG', 'ALA', 'ALA', 'ATA'];
         vagasLinhaDisponiveis = base.slice(0, qtdVagasLinha);
       }
 
@@ -503,7 +530,7 @@
       var vagasRestantes = vagasLinhaDisponiveis.slice();
       var escalados = [];
 
-      // Passo 1: Tenta encaixar na posição principal
+      // Passo 1: Tenta encaixar na posição principal exata
       for (var p1 = copiaLinha.length - 1; p1 >= 0; p1--) {
         var atleta1 = copiaLinha[p1];
         var matchIdx1 = vagasRestantes.indexOf(atleta1.posicao);
@@ -513,6 +540,21 @@
           escalados.push(atleta1);
           vagasRestantes.splice(matchIdx1, 1);
           copiaLinha.splice(p1, 1);
+        }
+      }
+
+      // Passo 1.5: Encaixe natural de MEI nas vagas de ALA (meias constroem pelas alas)
+      for (var p15 = copiaLinha.length - 1; p15 >= 0; p15--) {
+        var atleta15 = copiaLinha[p15];
+        if (atleta15.posicao === 'MEI') {
+          var matchIdxAla = vagasRestantes.indexOf('ALA');
+          if (matchIdxAla !== -1) {
+            atleta15.papel = 'ALA';
+            atleta15.encaixe = 'principal';
+            escalados.push(atleta15);
+            vagasRestantes.splice(matchIdxAla, 1);
+            copiaLinha.splice(p15, 1);
+          }
         }
       }
 
@@ -527,6 +569,30 @@
             escalados.push(atleta2);
             vagasRestantes.splice(matchIdx2, 1);
             copiaLinha.splice(p2, 1);
+          } else if (atleta2.posicaoSecundaria === 'MEI') {
+            var matchIdxAlaSec = vagasRestantes.indexOf('ALA');
+            if (matchIdxAlaSec !== -1) {
+              atleta2.papel = 'ALA';
+              atleta2.encaixe = 'secundaria';
+              escalados.push(atleta2);
+              vagasRestantes.splice(matchIdxAlaSec, 1);
+              copiaLinha.splice(p2, 1);
+            }
+          }
+        }
+      }
+
+      // Passo 2.5: Atacante excedente atua como ALA ("o ala e atacante tbm")
+      for (var p25 = copiaLinha.length - 1; p25 >= 0; p25--) {
+        var atleta25 = copiaLinha[p25];
+        if (atleta25.posicao === 'ATA' || atleta25.posicaoSecundaria === 'ATA') {
+          var matchIdxAlaAta = vagasRestantes.indexOf('ALA');
+          if (matchIdxAlaAta !== -1) {
+            atleta25.papel = 'ALA';
+            atleta25.encaixe = (atleta25.posicaoSecundaria === 'ALA') ? 'secundaria' : 'principal';
+            escalados.push(atleta25);
+            vagasRestantes.splice(matchIdxAlaAta, 1);
+            copiaLinha.splice(p25, 1);
           }
         }
       }
@@ -536,7 +602,9 @@
         var atleta3 = copiaLinha[p3];
         var vagaSobra = vagasRestantes.shift() || atleta3.posicao;
         atleta3.papel = vagaSobra;
-        atleta3.encaixe = (vagaSobra === atleta3.posicao) ? 'principal' : (vagaSobra === atleta3.posicaoSecundaria ? 'secundaria' : 'fora');
+        var ehPrinc = (vagaSobra === atleta3.posicao) || (vagaSobra === 'ALA' && atleta3.posicao === 'MEI');
+        var ehSec = (vagaSobra === atleta3.posicaoSecundaria) || (vagaSobra === 'ALA' && atleta3.posicaoSecundaria === 'MEI');
+        atleta3.encaixe = ehPrinc ? 'principal' : (ehSec ? 'secundaria' : 'fora');
         escalados.push(atleta3);
       }
 
@@ -555,6 +623,9 @@
       timeObj.mediaTitulares = calcularMedia(timeObj.jogadores);
       var elencoCompletoTime = timeObj.jogadores.concat(timeObj.reservas);
       timeObj.mediaOVR = calcularMedia(elencoCompletoTime);
+
+      // Gera a escala completa de revezamento de jogadores rodada a rodada
+      timeObj.escalaRevezamento = gerarEscalaRevezamento(timeObj, 8);
     }
 
     // Diferenças finais de OVR
@@ -572,6 +643,319 @@
       avisos: avisos,
       sugestoesGoleiroDeFora: sugestoesGoleiroDeFora
     };
+  }
+
+  /**
+   * reescalarQuadra1221(atletas, time)
+   *
+   * Formata a formação oficial 1-2-2-1 (1 GOL, 2 ZAG, 2 ALA, 1 ATA)
+   * para qualquer conjunto de atletas em quadra durante o revezamento.
+   */
+  function reescalarQuadra1221(atletas, time) {
+    if (!atletas || atletas.length === 0) return [];
+    var lista = atletas.map(function (j) { return Object.assign({}, j); });
+
+    var gol = null;
+    var candGk = lista.filter(function (j) { return j.posicao === 'GOL'; });
+    if (candGk.length > 0) {
+      gol = candGk[0];
+    } else if (time && time.goleiro && time.goleiro.tipo === 'fixo' && time.goleiro.jogador) {
+      gol = lista.find(function (j) { return j.id === time.goleiro.jogador.id; });
+    }
+
+    if (!gol && lista.length > 5) {
+      // Se não há goleiro natural, prioriza quem tem GOL secundária ou menor poder ofensivo
+      var sortedGk = lista.slice().sort(function (a, b) {
+        var secA = (a.posicaoSecundaria === 'GOL') ? 1 : 0;
+        var secB = (b.posicaoSecundaria === 'GOL') ? 1 : 0;
+        if (secB !== secA) return secB - secA;
+        return (a.stats?.fin || a.ovr) - (b.stats?.fin || b.ovr);
+      });
+      gol = sortedGk[0];
+    }
+
+    var linha = lista.filter(function (j) { return j.id !== (gol ? gol.id : null); });
+
+    // 1 Centroavante (ATA)
+    var centroavante = null;
+    var candAta = linha.filter(function (j) { return j.posicao === 'ATA'; });
+    if (candAta.length > 0) {
+      centroavante = candAta[0];
+    } else {
+      var candAtaSec = linha.filter(function (j) { return j.posicaoSecundaria === 'ATA'; });
+      if (candAtaSec.length > 0) {
+        centroavante = candAtaSec[0];
+      } else {
+        var sortedAta = linha.slice().sort(function (a, b) {
+          return (b.stats?.fin || b.ovr) - (a.stats?.fin || a.ovr);
+        });
+        centroavante = sortedAta[0] || null;
+      }
+    }
+
+    var semAta = linha.filter(function (j) { return j.id !== (centroavante ? centroavante.id : null); });
+
+    // 2 Zagueiros (ZAG)
+    var zagueiros = [];
+    var candZag = semAta.filter(function (j) { return j.posicao === 'ZAG'; });
+    candZag.forEach(function (z) {
+      if (zagueiros.length < 2) zagueiros.push(z);
+    });
+
+    if (zagueiros.length < 2) {
+      var candZagSec = semAta.filter(function (j) { return !zagueiros.some(function(zg){ return zg.id === j.id; }) && j.posicaoSecundaria === 'ZAG'; });
+      candZagSec.forEach(function (z) {
+        if (zagueiros.length < 2) zagueiros.push(z);
+      });
+    }
+
+    if (zagueiros.length < 2) {
+      var sobraDef = semAta.filter(function (j) { return !zagueiros.some(function(zg){ return zg.id === j.id; }); })
+        .sort(function (a, b) { return (b.stats?.def || b.ovr) - (a.stats?.def || a.ovr); });
+      while (zagueiros.length < 2 && sobraDef.length > 0) {
+        zagueiros.push(sobraDef.shift());
+      }
+    }
+
+    // Alas (ALA)
+    var idsZag = new Set(zagueiros.map(function(z){ return z.id; }));
+    var alas = semAta.filter(function (j) { return !idsZag.has(j.id); });
+
+    var resultadoQuadra = [];
+    if (gol) {
+      gol.papel = 'GOL';
+      gol.encaixe = (gol.posicao === 'GOL') ? 'principal' : (gol.posicaoSecundaria === 'GOL' ? 'secundaria' : 'fora');
+      resultadoQuadra.push(gol);
+    }
+
+    zagueiros.forEach(function (z) {
+      z.papel = 'ZAG';
+      z.encaixe = (z.posicao === 'ZAG') ? 'principal' : (z.posicaoSecundaria === 'ZAG' ? 'secundaria' : 'fora');
+      resultadoQuadra.push(z);
+    });
+
+    alas.forEach(function (a) {
+      a.papel = 'ALA';
+      var ehPrinc = (a.posicao === 'ALA' || a.posicao === 'MEI');
+      var ehSec = (a.posicaoSecundaria === 'ALA' || a.posicaoSecundaria === 'MEI');
+      a.encaixe = ehPrinc ? 'principal' : (ehSec ? 'secundaria' : 'fora');
+      resultadoQuadra.push(a);
+    });
+
+    if (centroavante) {
+      centroavante.papel = 'ATA';
+      centroavante.encaixe = (centroavante.posicao === 'ATA') ? 'principal' : (centroavante.posicaoSecundaria === 'ATA' ? 'secundaria' : 'fora');
+      resultadoQuadra.push(centroavante);
+    }
+
+    return resultadoQuadra;
+  }
+
+  /**
+   * gerarEscalaRevezamento(time, qtdRodadas)
+   *
+   * Gera o cronograma de revezamento/substituição individual entre os jogadores
+   * do time para as rodadas/partidas do baba.
+   *
+   * Regras implementadas:
+   * 1. Todos os jogadores do time têm que revezar (ninguém fica apenas no banco).
+   * 2. Convidado reveza prioritariamente com convidado ("convidado revezará com convidado").
+   * 3. Se não houver outro convidado, o convidado reveza com o fixo ("se não ele vai ter que revezar com o fixo").
+   * 4. Fixo/mensalista reveza com fixo/mensalista (e com convidado quando apropriado).
+   * 5. Mantém a formação oficial 1-2-2-1 em quadra em todas as rodadas.
+   */
+  function gerarEscalaRevezamento(time, qtdRodadas) {
+    if (!time) return [];
+    qtdRodadas = qtdRodadas || 8;
+
+    var titularesIniciais = (time.jogadores || []).map(function (j) { return Object.assign({}, j); });
+    var reservasIniciais = (time.reservas || []).map(function (r) { return Object.assign({}, r); });
+    var todosAtletas = titularesIniciais.concat(reservasIniciais);
+
+    // Se o time não tem reservas, a formação se repete
+    if (reservasIniciais.length === 0) {
+      var escalaFixa = [];
+      for (var f = 1; f <= qtdRodadas; f++) {
+        escalaFixa.push({
+          rodadaTime: f,
+          emQuadra: titularesIniciais.slice(),
+          noBanco: [],
+          trocas: [],
+          mediaQuadra: calcularMedia(titularesIniciais)
+        });
+      }
+      return escalaFixa;
+    }
+
+    // Inicializa rastreadores de tempo de jogo/banco
+    var stats = {};
+    todosAtletas.forEach(function (at) {
+      stats[at.id] = {
+        jogando: 0,
+        bancos: 0,
+        segJogando: 0,
+        segBanco: 0
+      };
+    });
+
+    var emQuadra = titularesIniciais.slice();
+    var noBanco = reservasIniciais.slice();
+
+    emQuadra.forEach(function (j) {
+      stats[j.id].jogando++;
+      stats[j.id].segJogando++;
+    });
+    noBanco.forEach(function (r) {
+      stats[r.id].bancos++;
+      stats[r.id].segBanco++;
+    });
+
+    var escala = [];
+    escala.push({
+      rodadaTime: 1,
+      emQuadra: emQuadra.slice(),
+      noBanco: noBanco.slice(),
+      trocas: [],
+      mediaQuadra: calcularMedia(emQuadra)
+    });
+
+    // Helper para identificar se atleta é convidado
+    function ehConvidado(at) {
+      var s = at.status || at.categoria || '';
+      return s.toLowerCase() === 'convidado';
+    }
+
+    for (var r = 2; r <= qtdRodadas; r++) {
+      var candidatosEntrar = noBanco.slice();
+
+      // Prioriza convidados para entrar primeiro no pareamento
+      candidatosEntrar.sort(function (a, b) {
+        var ca = ehConvidado(a) ? 1 : 0;
+        var cb = ehConvidado(b) ? 1 : 0;
+        if (cb !== ca) return cb - ca;
+        return (stats[b.id].segBanco - stats[a.id].segBanco);
+      });
+
+      // Atletas em quadra elegíveis para ir ao banco descansar:
+      // Se for goleiro fixo único do time, ele não vai para o banco (para não deixar a meta vazia)
+      var disponiveisSair = emQuadra.filter(function (j) {
+        if (time.goleiro && time.goleiro.tipo === 'fixo' && time.goleiro.jogador && j.id === time.goleiro.jogador.id) {
+          var temOutroGkNoBanco = candidatosEntrar.some(function (c) { return c.posicao === 'GOL'; });
+          return temOutroGkNoBanco;
+        }
+        return true;
+      });
+
+      var trocasDaRodada = [];
+      var novosSair = [];
+
+      candidatosEntrar.forEach(function (entra) {
+        var entraEhConv = ehConvidado(entra);
+        var sai = null;
+        var tipoTroca = '';
+        var motivoTroca = '';
+
+        if (entraEhConv) {
+          // Regra: "se tiver convidado convidado revezará com convidado"
+          var convidadosEmQuadra = disponiveisSair.filter(function (j) { return ehConvidado(j); });
+          if (convidadosEmQuadra.length > 0) {
+            convidadosEmQuadra.sort(function (a, b) {
+              return (stats[b.id].segJogando - stats[a.id].segJogando) || (stats[b.id].jogando - stats[a.id].jogando);
+            });
+            sai = convidadosEmQuadra[0];
+            tipoTroca = 'convidado-convidado';
+            motivoTroca = 'Convidado reveza com convidado';
+          } else {
+            // Regra: "se não ele vai ter que revezar com o fixo"
+            var fixosEmQuadra = disponiveisSair.filter(function (j) { return !ehConvidado(j); });
+            if (fixosEmQuadra.length > 0) {
+              fixosEmQuadra.sort(function (a, b) {
+                return (stats[b.id].segJogando - stats[a.id].segJogando) || (stats[b.id].jogando - stats[a.id].jogando);
+              });
+              sai = fixosEmQuadra[0];
+              tipoTroca = 'convidado-fixo';
+              motivoTroca = 'Convidado reveza com fixo (sem outro convidado em quadra)';
+            } else if (disponiveisSair.length > 0) {
+              sai = disponiveisSair[0];
+              tipoTroca = 'convidado-fixo';
+              motivoTroca = 'Convidado reveza com fixo';
+            }
+          }
+        } else {
+          // Entra mensalista/fixo:
+          var fixosEmQuadra2 = disponiveisSair.filter(function (j) { return !ehConvidado(j); });
+          var convidadosEmQuadra2 = disponiveisSair.filter(function (j) { return ehConvidado(j); });
+
+          var maxSegConv = convidadosEmQuadra2.length > 0 ? Math.max.apply(null, convidadosEmQuadra2.map(function (c) { return stats[c.id].segJogando; })) : 0;
+          var maxSegFixo = fixosEmQuadra2.length > 0 ? Math.max.apply(null, fixosEmQuadra2.map(function (f) { return stats[f.id].segJogando; })) : 0;
+
+          if (convidadosEmQuadra2.length > 0 && maxSegConv > maxSegFixo) {
+            convidadosEmQuadra2.sort(function (a, b) {
+              return (stats[b.id].segJogando - stats[a.id].segJogando) || (stats[b.id].jogando - stats[a.id].jogando);
+            });
+            sai = convidadosEmQuadra2[0];
+            tipoTroca = 'fixo-convidado';
+            motivoTroca = 'Fixo reveza com convidado';
+          } else if (fixosEmQuadra2.length > 0) {
+            fixosEmQuadra2.sort(function (a, b) {
+              return (stats[b.id].segJogando - stats[a.id].segJogando) || (stats[b.id].jogando - stats[a.id].jogando);
+            });
+            sai = fixosEmQuadra2[0];
+            tipoTroca = 'fixo-fixo';
+            motivoTroca = 'Fixo reveza com fixo';
+          } else if (disponiveisSair.length > 0) {
+            sai = disponiveisSair[0];
+            tipoTroca = 'fixo-convidado';
+            motivoTroca = 'Fixo reveza com convidado';
+          }
+        }
+
+        if (sai) {
+          disponiveisSair = disponiveisSair.filter(function (j) { return j.id !== sai.id; });
+          novosSair.push(sai);
+          trocasDaRodada.push({
+            entra: entra,
+            sai: sai,
+            tipo: tipoTroca,
+            motivo: motivoTroca,
+            descricao: 'Entra ' + entra.nome + ' (' + (ehConvidado(entra) ? 'Convidado' : 'Fixo') + ') ⇆ Sai ' + sai.nome + ' (' + (ehConvidado(sai) ? 'Convidado' : 'Fixo') + ')'
+          });
+        }
+      });
+
+      // Aplica a substituição
+      var idsSair = new Set(novosSair.map(function (j) { return j.id; }));
+      var atletasNovaQuadra = emQuadra.filter(function (j) { return !idsSair.has(j.id); }).concat(candidatosEntrar);
+      var atletasNovoBanco = novosSair;
+
+      // Re-organiza a formação oficial 1-2-2-1 dos que ficaram em quadra
+      var quadraFormatada = reescalarQuadra1221(atletasNovaQuadra, time);
+
+      // Atualiza rastreadores
+      quadraFormatada.forEach(function (j) {
+        stats[j.id].jogando++;
+        stats[j.id].segJogando++;
+        stats[j.id].segBanco = 0;
+      });
+      atletasNovoBanco.forEach(function (r) {
+        stats[r.id].bancos++;
+        stats[r.id].segBanco++;
+        stats[r.id].segJogando = 0;
+      });
+
+      emQuadra = quadraFormatada;
+      noBanco = atletasNovoBanco;
+
+      escala.push({
+        rodadaTime: r,
+        emQuadra: emQuadra.slice(),
+        noBanco: noBanco.slice(),
+        trocas: trocasDaRodada,
+        mediaQuadra: calcularMedia(emQuadra)
+      });
+    }
+
+    return escala;
   }
 
   /**
@@ -685,8 +1069,20 @@
       }
 
       // Identifica quem é o goleiro de cada time nessa partida
-      var gkA = goleiroDaPartida(timeA, estadoTimes[timeA.nome].partidasJogadas);
-      var gkB = goleiroDaPartida(timeB, estadoTimes[timeB.nome].partidasJogadas);
+      var partidaIndexA = estadoTimes[timeA.nome].partidasJogadas;
+      var partidaIndexB = estadoTimes[timeB.nome].partidasJogadas;
+
+      var gkA = goleiroDaPartida(timeA, partidaIndexA);
+      var gkB = goleiroDaPartida(timeB, partidaIndexB);
+
+      // Escalação e Substituições específicas dessa partida para cada time
+      var escalaA = (timeA.escalaRevezamento && timeA.escalaRevezamento[partidaIndexA])
+        ? timeA.escalaRevezamento[partidaIndexA]
+        : { emQuadra: timeA.jogadores, noBanco: timeA.reservas || [], trocas: [] };
+
+      var escalaB = (timeB.escalaRevezamento && timeB.escalaRevezamento[partidaIndexB])
+        ? timeB.escalaRevezamento[partidaIndexB]
+        : { emQuadra: timeB.jogadores, noBanco: timeB.reservas || [], trocas: [] };
 
       var descansamLista = times.filter(function (t) {
         return t.nome !== timeA.nome && t.nome !== timeB.nome;
@@ -700,6 +1096,8 @@
         goleiroTimeB: gkB.nome || gkB,
         goleiroObjA: gkA,
         goleiroObjB: gkB,
+        escalacaoA: escalaA,
+        escalacaoB: escalaB,
         jogamSeguidas: jogamSeguidas,
         descansam: descansamLista
       });
@@ -776,6 +1174,7 @@
     sortearTimes: sortearTimes,
     gerarPartidas: gerarPartidas,
     goleiroDaPartida: goleiroDaPartida,
+    gerarEscalaRevezamento: gerarEscalaRevezamento,
     fecharBaba: fecharBaba
   };
 }));

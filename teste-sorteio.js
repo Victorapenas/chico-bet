@@ -281,4 +281,82 @@ test('10. Estresse de Equilíbrio: 30 sorteios com 28 jogadores mantêm diferen�
   assert.ok(piorDiferencaTitulares <= 1.33, `Pior diferença de titulares (${piorDiferencaTitulares}) deve ser <= 1.33`);
 });
 
+// 11. Revezamento Individual entre Jogadores (Convidado reveza com convidado; se não, reveza com fixo)
+test('11. Revezamento de Jogadores: todos revezam e cumprem a regra de convidado com convidado e convidado com fixo', () => {
+  const timeTeste = {
+    id: 'time_1',
+    nome: 'Time A',
+    goleiro: { tipo: 'fixo', jogador: { id: 'gk1', nome: 'Paredão', posicao: 'GOL', status: 'mensalista', ovr: 75 } },
+    jogadores: [
+      { id: 'gk1', nome: 'Paredão', posicao: 'GOL', papel: 'GOL', status: 'mensalista', ovr: 75 },
+      { id: 'fixo1', nome: 'Zagueiro 1', posicao: 'ZAG', papel: 'ZAG', status: 'mensalista', ovr: 72 },
+      { id: 'fixo2', nome: 'Zagueiro 2', posicao: 'ZAG', papel: 'ZAG', status: 'mensalista', ovr: 70 },
+      { id: 'fixo3', nome: 'Ala 1', posicao: 'ALA', papel: 'ALA', status: 'mensalista', ovr: 71 },
+      { id: 'conv1', nome: 'Convidado Ala', posicao: 'ALA', papel: 'ALA', status: 'convidado', ovr: 73 },
+      { id: 'fixo4', nome: 'Centroavante', posicao: 'ATA', papel: 'ATA', status: 'mensalista', ovr: 74 }
+    ],
+    reservas: [
+      { id: 'conv2', nome: 'Convidado Reserva', posicao: 'ATA', status: 'convidado', ovr: 70 },
+      { id: 'fixo5', nome: 'Fixo Reserva', posicao: 'ALA', status: 'mensalista', ovr: 69 }
+    ]
+  };
+
+  const escala = Sorteio.gerarEscalaRevezamento(timeTeste, 5);
+
+  assert.strictEqual(escala.length, 5, 'Deve gerar 5 rodadas de escala');
+
+  // Rodada 1: titulares iniciais em quadra, reservas no banco
+  assert.strictEqual(escala[0].emQuadra.length, 6, '6 em quadra na rodada 1');
+  assert.strictEqual(escala[0].noBanco.length, 2, '2 no banco na rodada 1');
+
+  // Rodada 2: Convidado Reserva entra revezando com Convidado Ala!
+  const trocasR2 = escala[1].trocas;
+  assert.strictEqual(trocasR2.length, 2, '2 trocas na rodada 2');
+
+  const trocaConvidado = trocasR2.find(t => t.entra.id === 'conv2');
+  assert.ok(trocaConvidado, 'Convidado reserva deve entrar');
+  assert.strictEqual(trocaConvidado.sai.id, 'conv1', 'Convidado deve revezar com outro convidado');
+  assert.strictEqual(trocaConvidado.tipo, 'convidado-convidado', 'Tipo de troca deve ser convidado-convidado');
+
+  const trocaFixo = trocasR2.find(t => t.entra.id === 'fixo5');
+  assert.ok(trocaFixo, 'Fixo reserva deve entrar');
+  assert.strictEqual(trocaFixo.tipo, 'fixo-fixo', 'Fixo deve revezar com fixo');
+
+  // Verifica que todos os jogadores revezaram (jogaram e foram ao banco)
+  const todosIds = ['gk1', 'fixo1', 'fixo2', 'fixo3', 'conv1', 'fixo4', 'conv2', 'fixo5'];
+  todosIds.forEach(id => {
+    if (id === 'gk1') return; // Goleiro fixo único
+    const jogouAlguma = escala.some(e => e.emQuadra.some(j => j.id === id));
+    const descansouAlguma = escala.some(e => e.noBanco.some(j => j.id === id));
+    assert.ok(jogouAlguma, `Jogador ${id} deve jogar pelo menos uma rodada`);
+    assert.ok(descansouAlguma, `Jogador ${id} deve descansar no banco pelo menos uma rodada`);
+  });
+});
+
+test('11b. Revezamento quando há apenas 1 convidado: convidado reveza obrigatoriamente com fixo', () => {
+  const timeUnicoConvidado = {
+    id: 'time_2',
+    nome: 'Time B',
+    goleiro: { tipo: 'fixo', jogador: { id: 'gk2', nome: 'Goleiro 2', posicao: 'GOL', status: 'mensalista', ovr: 75 } },
+    jogadores: [
+      { id: 'gk2', nome: 'Goleiro 2', posicao: 'GOL', papel: 'GOL', status: 'mensalista', ovr: 75 },
+      { id: 'f1', nome: 'Fixo 1', posicao: 'ZAG', papel: 'ZAG', status: 'mensalista', ovr: 72 },
+      { id: 'f2', nome: 'Fixo 2', posicao: 'ZAG', papel: 'ZAG', status: 'mensalista', ovr: 70 },
+      { id: 'f3', nome: 'Fixo 3', posicao: 'ALA', papel: 'ALA', status: 'mensalista', ovr: 71 },
+      { id: 'f4', nome: 'Fixo 4', posicao: 'ALA', papel: 'ALA', status: 'mensalista', ovr: 73 },
+      { id: 'f5', nome: 'Fixo 5', posicao: 'ATA', papel: 'ATA', status: 'mensalista', ovr: 74 }
+    ],
+    reservas: [
+      { id: 'c_solo', nome: 'Convidado Solitário', posicao: 'ATA', status: 'convidado', ovr: 70 }
+    ]
+  };
+
+  const escala = Sorteio.gerarEscalaRevezamento(timeUnicoConvidado, 3);
+  const trocasR2 = escala[1].trocas;
+  assert.strictEqual(trocasR2.length, 1);
+  assert.strictEqual(trocasR2[0].entra.id, 'c_solo');
+  assert.strictEqual(trocasR2[0].tipo, 'convidado-fixo', 'Sem outro convidado, convidado deve revezar com fixo');
+  assert.ok(trocasR2[0].sai.status === 'mensalista', 'O atleta que sai deve ser mensalista/fixo');
+});
+
 console.log(`\n🎉 Resultado: ${testesPassaram}/${totalTestes} testes passaram com sucesso!\n`);
