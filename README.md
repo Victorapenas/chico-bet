@@ -1,38 +1,83 @@
-# chico-bet
+# Chico B.E.T — Balanceador de Equipes e Torneios
 
-Plataforma interativa para automatizar o sorteio e equilibrar equipes de futebol amador (com aquela resenha garantida!). Isso resume o objetivo principal do sistema.
+O **Chico B.E.T** (**B**alanceador de **E**quipes e **T**orneios — ou *Baba Equilibrado e Tático*) é uma plataforma web full-stack para automação de sorteio, balanceamento por Overall (OVR) e organização de partidas de futebol amador da quadra poliesportiva do **IFBA Campus Eunápolis**.
 
-**Projeto de Programação Web - IFBA Eunápolis**  
-**Profª:** Ana Cristina Linhares  
-**Curso:** ADS - 4º Semestre  
+> 📄 **Documentação Oficial Completa (Etapa 3):** Consulte a especificação técnica detalhada com Capa, MER/DER, RF, RNF, Modelo Lógico e Relatório de Testes em [**DOCUMENTACAO_PROJETO_CHICO_BET.md**](DOCUMENTACAO_PROJETO_CHICO_BET.md).
+
+**Projeto de Programação Web — IFBA Eunápolis**  
+**Profª:** Ana Cristina O. Linhares  
+**Curso:** ADS — 4º Semestre  
+
+## 🚀 Como Inicializar o Sistema
+
+### 1. Pré-requisitos
+- PHP 8.2+
+- Servidor MySQL ativo (ex: via XAMPP ou serviço local na porta 3306)
+
+### 2. Inicialização do Banco de Dados SQL
+Execute no terminal para criar o banco `chico_bet`, todas as tabelas, migrar o elenco e gerar o usuário administrador:
+```bash
+php api/setup_db.php
+```
+
+### 3. Rodar a Bateria de Testes do Back-end
+```bash
+php teste_api.php
+```
+
+### 4. Iniciar o Servidor Web PHP
+No diretório do projeto, inicie o servidor embutido do PHP:
+```bash
+php -S localhost:8000
+```
+Em seguida, abra o navegador em: [http://localhost:8000/index.php](http://localhost:8000/index.php)
+
+- **Login Administrador Padrão:** `admin@chico.bet`
+- **Senha:** `admin123`
+
+---
 
 ## Estrutura do projeto:
 
-Nesta nova versão, a arquitetura foi refatorada para uma **Single Page Application (SPA)** modular, separando as responsabilidades para manter o código limpo, profissional e fácil de dar manutenção.
+Nesta versão final da Etapa 3, a aplicação conta com arquitetura em 3 camadas:
 
 ```text
 chico-bet/
 │
+├── index.php                   # Ponto de entrada com injeção direta de dados via MySQL/PDO
 ├── index.html                  # Interface Única (SPA) com navegação dinâmica
+├── database.sql                # Script DDL oficial para criação do banco de dados relacional
+├── DOCUMENTACAO_PROJETO_CHICO_BET.md # Documentação Técnica Completa (Etapa 3)
 │
-├── css/                        # Estilos modulares (Arquitetura CSS)
+├── api/                        # Back-end REST em PHP 8.2
+│   ├── db.php                  # Conexão PDO Singleton com MySQL e logs de segurança
+│   ├── auth.php                # Autenticação (Login, Registro, Sessão, Hash BCRYPT)
+│   ├── jogadores.php           # CRUD completo de atletas com Prepared Statements
+│   ├── baba.php                # Persistência de sessões de baba e partidas
+│   └── setup_db.php            # Script de inicialização, migração e seed
+│
+├── css/                        # Arquitetura CSS Modular
 │   ├── variaveis.css           # Design tokens (cores, fontes, sombras)
-│   ├── base.css                # Reset, estilos da tag body, layout e header/footer
-│   ├── componentes.css         # Estilos isolados (botões, formulários, badges)
+│   ├── base.css                # Reset, estilos gerais, layout e header/footer
+│   ├── componentes.css         # Botões, modais, formulários e badges
 │   ├── cartas-fut.css          # Design das Cartas estilo FIFA/FUT
-│   ├── sorteio.css             # Estilos do campo tático 2D, pinos e confrontos
-│   └── responsivo.css          # Media queries (adaptação para mobile e tablets)
+│   ├── sorteio.css             # Campo tático 2D e prancheta de confrontos
+│   └── responsivo.css          # Media queries para mobile e desktop
 │
-├── js/                         # Lógica dividida por domínio
-│   ├── app.js                  # Inicialização da aplicação (Start)
-│   ├── dados.js                # Elenco inicial pré-cadastrado e configurações globais
-│   ├── utils.js                # Funções utilitárias (cálculo de Overall e LocalStorage)
-│   ├── navegacao.js            # Lógica para transição entre as telas (SPA)
+├── js/                         # Lógica JavaScript Modular
+│   ├── app.js                  # Inicialização da aplicação
+│   ├── auth.js                 # Gerenciamento de login/registro e sessão no front-end
+│   ├── dados.js                # Elenco pré-cadastrado e configurações
+│   ├── utils.js                # Funções utilitárias (cálculo de OVR e comunicação)
+│   ├── navegacao.js            # Transição dinâmica entre as telas (SPA)
 │   ├── cartas.js               # Renderização dinâmica do elenco (Cartas FUT)
-│   ├── cadastro.js             # Lógica de criação/edição de atletas e upload de fotos
-│   └── sorteio.js              # Algoritmo de balanceamento de Overall e renderização tática
+│   ├── cadastro.js             # Criação e edição de atletas (CRUD)
+│   ├── sorteio-ui.js           # Interface do sorteio e rodízio
+│   └── sorteio.js              # Algoritmo de balanceamento de OVR
 │
-└── fotos/                      # Diretório destinado ao upload de imagens reais da galera (PNG)
+├── fotos/                      # Imagens dos atletas
+├── teste_api.php               # Bateria de testes automatizados do PHP e banco SQL
+└── teste-sorteio.js            # Bateria de testes do algoritmo de sorteio (Node.js)
 ```
 
 ## 👥 Divisão da Equipe e Papéis (Resenha FC):
