@@ -1,4 +1,4 @@
-/**
+﻿/**
  * js/sorteio-ui.js — Interface do Usuário do Sorteio do Chico B.E.T
  * Conecta os controles visuais ao motor de sorteio puro (sorteio.js)
  * IFBA Campus Eunápolis (ADS - 4º Semestre)
@@ -9,6 +9,7 @@ var goleirosDeForaList = [];
 var resultadoAtual = null;
 var partidasAtuais = [];
 var timeAtivoCampo = 0;
+var rodadaAtivaCampo = 0;
 
 function iniciarSorteio() {
   var btnTodos = document.getElementById("btn-marcar-todos");
@@ -71,9 +72,29 @@ function iniciarSorteio() {
 
   // Inicializa marcando todos os atletas presentes
   carregarJogadores().forEach(function(j) { confirmadosIds.add(j.id); });
+
+  // Ajusta quantidade de times inicial inteligentemente
+  var totalInicial = confirmadosIds.size;
+  if (cfgNumTimes) {
+    if (totalInicial <= 15) {
+      cfgNumTimes.value = "2";
+    } else if (totalInicial <= 21) {
+      cfgNumTimes.value = "3";
+    } else {
+      cfgNumTimes.value = "4";
+    }
+  }
+
   renderizarPresenca();
-  renderizarTagsGoleirosFora();
 }
+
+window.aplicarSugestaoTimes = function(num) {
+  var sel = document.getElementById("cfg-num-times");
+  if (sel) {
+    sel.value = String(num);
+    renderizarPresenca();
+  }
+};
 
 function renderizarPresenca() {
   var container = document.getElementById("lista-presenca");
@@ -95,6 +116,33 @@ function renderizarPresenca() {
       ? " &bull; <span style='color:var(--gold);'>+" + excedente + " excedente(s)</span>"
       : "";
     prevEl.innerHTML = numTimes + " Times de " + tamanhoTime + " (Vagas: " + vagasTitulares + ")" + infoExcedente;
+  }
+
+  // Sugestão Inteligente de Quantidade de Times
+  var boxSugestao = document.getElementById("box-sugestao-times");
+  if (boxSugestao) {
+    var sugestaoIdeal = 2;
+    if (total >= 22) sugestaoIdeal = 4;
+    else if (total >= 16) sugestaoIdeal = 3;
+    else sugestaoIdeal = 2;
+
+    var porTime = numTimes > 0 ? (total / numTimes) : 0;
+
+    if (porTime < 5 && total >= 8 && numTimes > sugestaoIdeal) {
+      boxSugestao.innerHTML = '<div style="background:rgba(212,160,23,0.12); border:1px solid var(--gold); border-radius:6px; padding:12px; font-size:0.85rem; color:var(--text-white); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+        '<div>' +
+          '<strong style="color:var(--gold);">Sugestão Inteligente:</strong> Você tem <strong>' + total + ' atletas confirmados</strong>. Escolher ' + numTimes + ' times deixará apenas <strong>' + Math.floor(porTime) + ' a ' + Math.ceil(porTime) + ' jogadores por time</strong> na quadra.<br>' +
+          '<span style="color:var(--text-gray); font-size:0.8rem;">O recomendado para ter jogo completo 6x6 na quadra é <strong>' + sugestaoIdeal + ' times</strong>.</span>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="aplicarSugestaoTimes(' + sugestaoIdeal + ')">Ajustar para ' + sugestaoIdeal + ' Times</button>' +
+      '</div>';
+      boxSugestao.style.display = "block";
+    } else {
+      boxSugestao.innerHTML = '<div style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:6px; padding:8px 12px; font-size:0.82rem; color:#86efac;">' +
+        'Configuração adequada: ' + total + ' atletas divididos em ' + numTimes + ' times (~' + Math.round(porTime) + ' atletas por time).' +
+      '</div>';
+      boxSugestao.style.display = "block";
+    }
   }
 
   var html = "";
@@ -216,6 +264,7 @@ function executarSorteio() {
     resultadoAtual = Sorteio.sortearTimes(selecionados, config);
     partidasAtuais = Sorteio.gerarPartidas(resultadoAtual, 8);
     timeAtivoCampo = 0;
+    rodadaAtivaCampo = 0;
 
     renderizarResultados();
     irPara("resultado");
@@ -232,14 +281,15 @@ function renderizarResultados() {
   var statusText = document.getElementById("balance-status-text");
   var avisosContainer = document.getElementById("avisos-sorteio-wrap");
   var tabsContainer = document.getElementById("field-tabs-wrap");
+  var roundsWrap = document.getElementById("field-rounds-wrap");
   var cardsContainer = document.getElementById("teams-grid-wrap");
   var filaContainer = document.getElementById("fila-espera-wrap");
   var partidasContainer = document.getElementById("grid-partidas-geradas");
 
   // 1. Resumo do Equilíbrio
   if (statusText) {
-    var diffGeral = resultadoAtual.equilibrio ? resultadoAtual.equilibrio.diferencaGeral.toFixed(2) : "0.00";
-    var diffTitulares = resultadoAtual.equilibrio ? resultadoAtual.equilibrio.diferencaTitulares.toFixed(2) : "0.00";
+    var diffGeral = (resultadoAtual.diferencaOVR !== undefined ? resultadoAtual.diferencaOVR : (resultadoAtual.equilibrio ? resultadoAtual.equilibrio.diferencaGeral : 0)).toFixed(2);
+    var diffTitulares = (resultadoAtual.diferencaTitulares !== undefined ? resultadoAtual.diferencaTitulares : (resultadoAtual.equilibrio ? resultadoAtual.equilibrio.diferencaTitulares : 0)).toFixed(2);
     statusText.innerHTML = "<strong>Equilíbrio Técnico de OVR:</strong> Diferença geral de apenas <strong>" + diffGeral + " OVR</strong> (Titulares: " + diffTitulares + " OVR).";
   }
 
@@ -249,16 +299,13 @@ function renderizarResultados() {
       var avHtml = '<div class="avisos-box">';
       resultadoAtual.avisos.forEach(function(av) {
         var tipo = "warn";
-        var icone = "⚠️";
-        if (av.indexOf("Limite") !== -1 || av.indexOf("24") !== -1) {
-          tipo = "warn";
-          icone = "🏟️";
-        } else if (av.indexOf("Goleiro") !== -1 || av.indexOf("goleiro") !== -1) {
+        var icone = "";
+        if (av.indexOf("Goleiro") !== -1 || av.indexOf("goleiro") !== -1) {
           tipo = "info";
-          icone = "🧤";
+          icone = "🧤 ";
         }
         avHtml += '<div class="aviso-item ' + tipo + '">' +
-          '<span class="aviso-icone">' + icone + '</span>' +
+          (icone ? '<span class="aviso-icone">' + icone + '</span>' : '') +
           '<div>' + av + '</div>' +
         '</div>';
       });
@@ -275,45 +322,80 @@ function renderizarResultados() {
     for (var i = 0; i < resultadoAtual.times.length; i++) {
       var t = resultadoAtual.times[i];
       var isActive = (i === timeAtivoCampo);
+      var mediaTab = t.mediaOVR !== undefined ? t.mediaOVR : (t.mediaGeral !== undefined ? t.mediaGeral : 0);
       tabsHtml += '<button class="field-tab ' + (isActive ? 'active' : '') + '" onclick="selecionarTimeCampo(' + i + ')">' +
-        t.nome + ' (' + t.mediaGeral + ' OVR)' +
+        t.nome + ' (' + mediaTab + ' OVR)' +
       '</button>';
     }
     tabsContainer.innerHTML = tabsHtml;
   }
 
-  // 4. Desenha Campo 7a0
-  desenharCampo7a0(resultadoAtual.times[timeAtivoCampo]);
+  // 3.1 Seletor de Rodada do Revezamento para o Time Ativo no Campo
+  if (roundsWrap) {
+    var timeSel = resultadoAtual.times[timeAtivoCampo];
+    if (timeSel && timeSel.escalaRevezamento && timeSel.escalaRevezamento.length > 1 && timeSel.reservas && timeSel.reservas.length > 0) {
+      var rHtml = '<span style="font-size:0.75rem; color:var(--text-gray); margin-right:4px;">Partida no Campo:</span>';
+      timeSel.escalaRevezamento.forEach(function(r, rIdx) {
+        var isRActive = (rIdx === rodadaAtivaCampo);
+        var labelR = (rIdx === 0) ? '1ª Partida (Inicial)' : (rIdx + 1) + 'ª Partida (Trocas)';
+        rHtml += '<button type="button" class="round-pill ' + (isRActive ? 'active' : '') + '" onclick="selecionarRodadaCampo(' + rIdx + ')">' +
+          labelR +
+        '</button>';
+      });
+      roundsWrap.innerHTML = rHtml;
+      roundsWrap.style.display = "flex";
+    } else {
+      roundsWrap.innerHTML = "";
+      roundsWrap.style.display = "none";
+    }
+  }
 
-  // 5. Grid de Times e Reservas
+  // 4. Desenha Campo 7a0 para a rodada selecionada
+  desenharCampo7a0(resultadoAtual.times[timeAtivoCampo], rodadaAtivaCampo);
+
+  // 5. Grid de Times, Reservas e Escala de Revezamento
   if (cardsContainer) {
     var html = "";
     for (var j = 0; j < resultadoAtual.times.length; j++) {
       var time = resultadoAtual.times[j];
+      var mediaTime = time.mediaOVR !== undefined ? time.mediaOVR : (time.mediaGeral !== undefined ? time.mediaGeral : 0);
+      var mediaTit = time.mediaTitulares !== undefined ? time.mediaTitulares : mediaTime;
+      var labelGoleiro = (time.goleiro && time.goleiro.nome) 
+        ? ('Goleiro: ' + time.goleiro.nome) 
+        : (time.goleiroTipo || (time.goleiro && time.goleiro.tipo === 'rodizio' ? 'Rodízio interno no time' : 'Goleiro escalado'));
+
       html += '<div class="team-box">' +
         '<div class="team-head">' +
           '<div>' +
             '<h4>' + time.nome + '</h4>' +
-            '<div style="font-size:0.75rem; color:var(--text-gray);">' + (time.goleiroTipo || 'Goleiro escalado') + '</div>' +
+            '<div style="font-size:0.75rem; color:var(--text-gray);">' + labelGoleiro + '</div>' +
           '</div>' +
           '<div style="text-align:right;">' +
-            '<span class="team-ovr">' + time.mediaGeral + ' OVR</span>' +
-            '<div style="font-size:0.7rem; color:var(--text-dark);">Titulares: ' + time.mediaTitulares + '</div>' +
+            '<span class="team-ovr">' + mediaTime + ' OVR</span>' +
+            '<div style="font-size:0.7rem; color:var(--text-dark);">Titulares: ' + mediaTit + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="team-list">';
 
-      // Titulares
-      (time.titulares || []).forEach(function(atleta) {
+      // Atletas do time (jogadores / titulares ordenados taticamente: GOL -> ZAG -> ALA -> ATA)
+      var listaTitulares = (time.jogadores || time.titulares || []).slice();
+      var ordemPos = { "GOL": 1, "ZAG": 2, "ALA": 3, "MEI": 3, "ATA": 4 };
+      listaTitulares.sort(function(a, b) {
+        return (ordemPos[a.papel || a.posicao] || 9) - (ordemPos[b.papel || b.posicao] || 9);
+      });
+      listaTitulares.forEach(function(atleta) {
         var encaixeClass = "encaixe-" + (atleta.encaixe || "principal");
         var encaixeText = atleta.encaixe === "secundaria" ? "Sec" : (atleta.encaixe === "fora" ? "Fora" : "Princ");
         var isGk = atleta.papel === "GOL";
+        var cat = (atleta.status === "convidado" || atleta.categoria === "convidado") ? "Convidado" : "Fixo";
+        var catClass = (atleta.status === "convidado" || atleta.categoria === "convidado") ? "badge-convidado" : "badge-mensalista";
 
         html += '<div class="team-row ' + (isGk ? 'gk' : '') + '">' +
           '<div>' +
             '<span class="pos-badge pos-' + (atleta.papel || atleta.posicao) + '" style="font-size:0.65rem; margin-right:6px;">' + (atleta.papel || atleta.posicao) + '</span>' +
             '<strong>' + atleta.nome + '</strong>' +
-            '<span class="encaixe-badge ' + encaixeClass + '">' + encaixeText + '</span>' +
+            '<span class="' + catClass + '" style="font-size:0.6rem; padding:1px 4px; margin-left:4px;">' + cat + '</span>' +
+            '<span class="encaixe-badge ' + encaixeClass + '" style="margin-left:4px;">' + encaixeText + '</span>' +
           '</div>' +
           '<span class="team-row-ovr">' + atleta.ovr + '</span>' +
         '</div>';
@@ -326,15 +408,71 @@ function renderizarResultados() {
         html += '<div class="team-reservas-section">' +
           '<div class="team-reservas-title">Reservas do Time (' + time.reservas.length + ')</div>';
         time.reservas.forEach(function(res, idx) {
+          var resCat = (res.status === "convidado" || res.categoria === "convidado") ? "Convidado" : "Fixo";
+          var resCatClass = (res.status === "convidado" || res.categoria === "convidado") ? "badge-convidado" : "badge-mensalista";
           html += '<div class="team-row" style="font-size:0.8rem; opacity:0.9;">' +
             '<div>' +
               '<span style="color:var(--gold); font-weight:bold; margin-right:4px;">' + (idx + 1) + 'º</span>' +
               '<span>' + res.nome + ' (' + res.posicao + ')</span>' +
+              '<span class="' + resCatClass + '" style="font-size:0.6rem; padding:1px 4px; margin-left:4px;">' + resCat + '</span>' +
             '</div>' +
             '<span style="font-weight:700; color:var(--gold);">' + res.ovr + '</span>' +
           '</div>';
         });
         html += '</div>';
+      }
+
+      // Escala de Revezamento Partida a Partida do Time
+      if (time.escalaRevezamento && time.escalaRevezamento.length > 1 && time.reservas && time.reservas.length > 0) {
+        html += '<div class="escala-revezamento-wrap">' +
+          '<button type="button" class="escala-toggle-btn" onclick="toggleEscalaTime(' + j + ')">' +
+            '<span>Escala de Revezamento (' + time.escalaRevezamento.length + ' Partidas)</span>' +
+            '<span style="font-size:0.7rem; color:var(--gold);">Ver Trocas &#9662;</span>' +
+          '</button>' +
+          '<div class="escala-conteudo" id="escala-conteudo-' + j + '" style="display:none;">' +
+            '<div style="font-size:0.7rem; color:var(--text-gray); margin-bottom:4px;">' +
+              'Regra oficial: Convidado reveza com convidado; se não houver, com o fixo. Todos os atletas revezam.' +
+            '</div>';
+
+        time.escalaRevezamento.forEach(function(rod, rIdx) {
+          html += '<div class="escala-rodada-card">' +
+            '<div class="escala-rodada-head">' +
+              '<span class="escala-rodada-title">Partida #' + rod.rodadaTime + ' do ' + time.nome + '</span>' +
+              '<span style="color:var(--text-gray); font-size:0.7rem;">Média: ' + (rod.mediaQuadra || 0) + ' OVR</span>' +
+            '</div>';
+
+          if (rod.trocas && rod.trocas.length > 0) {
+            html += '<div style="margin-bottom:4px;">';
+            rod.trocas.forEach(function(tr) {
+              var trClass = tr.tipo === 'convidado-convidado' ? 'troca-convidado' : (tr.tipo === 'fixo-fixo' ? 'troca-fixo' : 'troca-mista');
+              var trLabel = tr.tipo === 'convidado-convidado' ? 'Convidado ⇆ Convidado' : (tr.tipo === 'fixo-fixo' ? 'Fixo ⇆ Fixo' : 'Convidado ⇆ Fixo');
+              html += '<div class="troca-tag ' + trClass + '">' +
+                '<span>&#8644;</span> ' + tr.descricao + ' <span style="opacity:0.8; font-size:0.65rem;">(' + trLabel + ')</span>' +
+              '</div>';
+            });
+            html += '</div>';
+          } else if (rIdx === 0) {
+            html += '<div style="font-size:0.7rem; color:#86efac; margin-bottom:4px;">Escalação Inicial da 1ª Partida</div>';
+          }
+
+          var nomesQuadra = rod.emQuadra.map(function(q) {
+            var catQ = (q.status === 'convidado' || q.categoria === 'convidado') ? 'C' : 'F';
+            return q.nome.split(' ')[0] + ' (' + catQ + ')';
+          }).join(', ');
+
+          var nomesBanco = rod.noBanco.map(function(b) {
+            var catB = (b.status === 'convidado' || b.categoria === 'convidado') ? 'C' : 'F';
+            return b.nome.split(' ')[0] + ' (' + catB + ')';
+          }).join(', ');
+
+          html += '<div style="font-size:0.72rem; color:var(--text-white);">' +
+            '<span class="badge-quadra-lista">Quadra:</span> ' + nomesQuadra + '<br>' +
+            '<span class="badge-banco-lista">Banco:</span> ' + (nomesBanco || 'Nenhum') +
+          '</div>' +
+          '</div>';
+        });
+
+        html += '</div></div>';
       }
 
       html += '</div>';
@@ -371,12 +509,56 @@ function renderizarResultados() {
     }
   }
 
-  // 7. Rodízio de Partidas
+  // 7. Rodízio de Partidas (com Escalação de Quadra, Banco e Substituições)
   if (partidasContainer && partidasAtuais && partidasAtuais.length > 0) {
     var pGridHtml = "";
     partidasAtuais.forEach(function(p) {
-      var seguidasA = p.jogamSeguidas && p.jogamSeguidas.indexOf(p.timeA) !== -1;
-      var seguidasB = p.jogamSeguidas && p.jogamSeguidas.indexOf(p.timeB) !== -1;
+      var seguidasA = Array.isArray(p.jogamSeguidas) ? (p.jogamSeguidas.indexOf(p.timeA) !== -1) : !!p.jogamSeguidas;
+      var seguidasB = Array.isArray(p.jogamSeguidas) ? (p.jogamSeguidas.indexOf(p.timeB) !== -1) : false;
+
+      var gkA = p.goleiroTimeA || p.goleiroA || (p.goleiroObjA ? p.goleiroObjA.nome : 'Escalado');
+      var gkB = p.goleiroTimeB || p.goleiroB || (p.goleiroObjB ? p.goleiroObjB.nome : 'Escalado');
+
+      // Detalhamento de escalação de quadra, banco e substituições para esta partida
+      var infoEscalaHtml = '<div class="partida-escalacao-bloco">';
+
+      // Time A
+      if (p.escalacaoA) {
+        var quadraA = (p.escalacaoA.emQuadra || []).map(function(j) { return j.nome.split(' ')[0]; }).join(', ');
+        var bancoA = (p.escalacaoA.noBanco || []).map(function(j) { return j.nome.split(' ')[0]; }).join(', ');
+        infoEscalaHtml += '<div class="escalacao-linha">' +
+          '<div><strong style="color:var(--text-white);">' + p.timeA + ':</strong> ' + quadraA + '</div>' +
+          (bancoA ? '<div style="color:#fca5a5; font-size:0.68rem;">Banco: ' + bancoA + '</div>' : '') +
+        '</div>';
+        if (p.escalacaoA.trocas && p.escalacaoA.trocas.length > 0) {
+          p.escalacaoA.trocas.forEach(function(tr) {
+            var trClass = tr.tipo === 'convidado-convidado' ? 'troca-convidado' : (tr.tipo === 'fixo-fixo' ? 'troca-fixo' : 'troca-mista');
+            infoEscalaHtml += '<div class="troca-tag ' + trClass + '" style="font-size:0.65rem; margin-top:2px;">' +
+              '&#8644; ' + tr.descricao +
+            '</div>';
+          });
+        }
+      }
+
+      // Time B
+      if (p.escalacaoB) {
+        var quadraB = (p.escalacaoB.emQuadra || []).map(function(j) { return j.nome.split(' ')[0]; }).join(', ');
+        var bancoB = (p.escalacaoB.noBanco || []).map(function(j) { return j.nome.split(' ')[0]; }).join(', ');
+        infoEscalaHtml += '<div class="escalacao-linha" style="margin-top:4px;">' +
+          '<div><strong style="color:var(--text-white);">' + p.timeB + ':</strong> ' + quadraB + '</div>' +
+          (bancoB ? '<div style="color:#fca5a5; font-size:0.68rem;">Banco: ' + bancoB + '</div>' : '') +
+        '</div>';
+        if (p.escalacaoB.trocas && p.escalacaoB.trocas.length > 0) {
+          p.escalacaoB.trocas.forEach(function(tr) {
+            var trClass = tr.tipo === 'convidado-convidado' ? 'troca-convidado' : (tr.tipo === 'fixo-fixo' ? 'troca-fixo' : 'troca-mista');
+            infoEscalaHtml += '<div class="troca-tag ' + trClass + '" style="font-size:0.65rem; margin-top:2px;">' +
+              '&#8644; ' + tr.descricao +
+            '</div>';
+          });
+        }
+      }
+
+      infoEscalaHtml += '</div>';
 
       pGridHtml += '<div class="partida-card">' +
         '<div class="partida-head">' +
@@ -389,93 +571,178 @@ function renderizarResultados() {
           '<div class="partida-time-nome">' + p.timeB + (seguidasB ? ' <span class="badge-seguidas">2ª seguida</span>' : '') + '</div>' +
         '</div>' +
         '<div class="partida-gk-info">' +
-          '<div>🧤 <strong>' + p.timeA + ':</strong> ' + p.goleiroA + '</div>' +
-          '<div>🧤 <strong>' + p.timeB + ':</strong> ' + p.goleiroB + '</div>' +
+          '<div>🧤 <strong>' + p.timeA + ':</strong> ' + gkA + '</div>' +
+          '<div>🧤 <strong>' + p.timeB + ':</strong> ' + gkB + '</div>' +
         '</div>' +
+        infoEscalaHtml +
       '</div>';
     });
     partidasContainer.innerHTML = pGridHtml;
   }
 }
 
-function selecionarTimeCampo(indice) {
+window.selecionarTimeCampo = function(indice) {
   timeAtivoCampo = indice;
+  rodadaAtivaCampo = 0;
   renderizarResultados();
-}
+};
+
+window.selecionarRodadaCampo = function(rIndex) {
+  rodadaAtivaCampo = rIndex;
+  renderizarResultados();
+};
+
+window.toggleEscalaTime = function(tIdx) {
+  var el = document.getElementById("escala-conteudo-" + tIdx);
+  if (el) {
+    el.style.display = (el.style.display === "none" || !el.style.display) ? "flex" : "none";
+  }
+};
 
 /**
- * Desenha os atletas do time no Campo Tático Estilo 7a0
+ * Desenha os atletas do time no Campo Tático — Formação ESTRITA 1-2-2-1
+ * 1 GOL | 2 ZAG | 2 ALA | 1 ATA  —  Sem slots vazios, sem MEI.
  */
-function desenharCampo7a0(time) {
+function desenharCampo7a0(time, rodadaIndex) {
   var pitch = document.getElementById("pitch-slots");
   if (!pitch || !time) return;
 
-  var titulares = (time.titulares || []).slice();
+  rodadaIndex = rodadaIndex || 0;
 
-  // Localiza cada papel tático
-  var gol = titulares.find(function(j) { return j.papel === "GOL"; });
-  var zags = titulares.filter(function(j) { return j.papel === "ZAG"; });
-  var alas = titulares.filter(function(j) { return j.papel === "ALA" || j.papel === "MEI"; });
-  var pivo = titulares.find(function(j) { return j.papel === "PIVO" || j.papel === "ATA"; });
+  /* 1. Fonte dos atletas */
+  var pool = [];
+  var reservasRodada = [];
 
-  var outros = titulares.filter(function(j) {
-    return j !== gol && zags.indexOf(j) === -1 && alas.indexOf(j) === -1 && j !== pivo;
-  });
-
-  function pegarUm() {
-    return outros.shift() || alas.pop() || zags.pop() || null;
-  }
-
-  var slots = [];
-  var tamanhoTime = resultadoAtual?.config?.tamanhoTime || 6;
-
-  if (tamanhoTime === 6) {
-    // 1 GOL + 5 LINHA (Padrão Quadra IFBA)
-    slots = [
-      { a: gol || pegarUm(), c: "pos-gol", lbl: "GOL" },
-      { a: zags.shift() || pegarUm(), c: "pos-zag-e", lbl: "ZAG" },
-      { a: zags.shift() || pegarUm(), c: "pos-zag-d", lbl: "ZAG" },
-      { a: alas.shift() || pegarUm(), c: "pos-ala-e", lbl: "ALA" },
-      { a: alas.shift() || pegarUm(), c: "pos-ala-d", lbl: "ALA" },
-      { a: pivo || pegarUm(), c: "pos-pivo", lbl: "PIVÔ" }
-    ];
+  if (
+    time.escalaRevezamento &&
+    time.escalaRevezamento[rodadaIndex] &&
+    Array.isArray(time.escalaRevezamento[rodadaIndex].emQuadra) &&
+    time.escalaRevezamento[rodadaIndex].emQuadra.length > 0
+  ) {
+    pool = time.escalaRevezamento[rodadaIndex].emQuadra.map(function(j){ return Object.assign({}, j); });
+    reservasRodada = (time.escalaRevezamento[rodadaIndex].noBanco || []).slice();
   } else {
-    // 1 GOL + 4 LINHA
-    slots = [
-      { a: gol || pegarUm(), c: "pos-gol", lbl: "GOL" },
-      { a: zags.shift() || pegarUm(), c: "pos-zag-e", lbl: "ZAG" },
-      { a: alas.shift() || pegarUm(), c: "pos-ala-e", lbl: "ALA" },
-      { a: alas.shift() || pegarUm(), c: "pos-ala-d", lbl: "ALA" },
-      { a: pivo || pegarUm(), c: "pos-pivo", lbl: "PIVÔ" }
-    ];
+    pool = (time.jogadores || time.titulares || []).map(function(j){ return Object.assign({}, j); });
+    reservasRodada = (time.reservas || []).slice();
   }
 
+  if (pool.length === 0) {
+    pitch.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px;">Nenhum atleta escalado.</div>';
+    return;
+  }
+
+  function remDo(id) { pool = pool.filter(function(j){ return j.id !== id; }); }
+
+  /* 2. GOL — 1 goleiro obrigatorio */
+  var gol = pool.find(function(j){ return j.papel === "GOL"; }) ||
+            pool.find(function(j){ return j.posicao === "GOL"; }) ||
+            pool.find(function(j){ return j.posicaoSecundaria === "GOL"; });
+  if (!gol) {
+    gol = pool.slice().sort(function(a,b){
+      return ((a.stats&&a.stats.fin)||a.ovr) - ((b.stats&&b.stats.fin)||b.ovr);
+    })[0];
+  }
+  if (gol) {
+    gol.papel = "GOL";
+    gol.encaixe = gol.posicao==="GOL" ? "principal" : gol.posicaoSecundaria==="GOL" ? "secundaria" : "fora";
+    remDo(gol.id);
+  }
+
+  /* 3. ATA — 1 centroavante */
+  var ata = pool.find(function(j){ return j.papel === "ATA"; }) ||
+            pool.find(function(j){ return j.posicao === "ATA"; }) ||
+            pool.find(function(j){ return j.posicaoSecundaria === "ATA"; });
+  if (!ata) {
+    ata = pool.slice().sort(function(a,b){
+      return ((b.stats&&b.stats.fin)||b.ovr) - ((a.stats&&a.stats.fin)||a.ovr);
+    })[0];
+  }
+  if (ata) {
+    ata.papel = "ATA";
+    ata.encaixe = ata.posicao==="ATA" ? "principal" : ata.posicaoSecundaria==="ATA" ? "secundaria" : "fora";
+    remDo(ata.id);
+  }
+
+  /* 4. ZAG — 2 zagueiros */
+  var zags = [];
+  // passo 1: posicao principal
+  for (var zi=0; zi<pool.length && zags.length<2; zi++) {
+    if (pool[zi].posicao === "ZAG") zags.push(pool[zi]);
+  }
+  // passo 2: posicao secundaria
+  for (var zi2=0; zi2<pool.length && zags.length<2; zi2++) {
+    if (pool[zi2].posicaoSecundaria === "ZAG" && !zags.some(function(z){ return z.id===pool[zi2].id; }))
+      zags.push(pool[zi2]);
+  }
+  // fallback: maior DEF
+  if (zags.length < 2) {
+    var byDef = pool.filter(function(j){ return !zags.some(function(z){ return z.id===j.id; }); })
+                    .sort(function(a,b){ return ((b.stats&&b.stats.def)||b.ovr)-((a.stats&&a.stats.def)||a.ovr); });
+    while (zags.length<2 && byDef.length>0) zags.push(byDef.shift());
+  }
+  zags = zags.slice(0,2);
+  zags.forEach(function(z){
+    z.papel = "ZAG";
+    z.encaixe = z.posicao==="ZAG" ? "principal" : z.posicaoSecundaria==="ZAG" ? "secundaria" : "fora";
+    remDo(z.id);
+  });
+  if (zags.length===2 && zags[0].perna==="L" && zags[1].perna!=="L") { var tz=zags[0]; zags[0]=zags[1]; zags[1]=tz; }
+
+  /* 5. ALA — 2 alas (restam no pool) */
+  var alas = pool.slice(0,2);
+  alas.forEach(function(a){
+    a.papel = "ALA";
+    a.encaixe = (a.posicao==="ALA"||a.posicao==="MEI") ? "principal" :
+                (a.posicaoSecundaria==="ALA"||a.posicaoSecundaria==="MEI") ? "secundaria" : "fora";
+  });
+  if (alas.length===2 && alas[0].perna==="L" && alas[1].perna!=="L") { var ta=alas[0]; alas[0]=alas[1]; alas[1]=ta; }
+
+  /* 6. Monta os slots 1-2-2-1 */
+  var slots = [];
+  if (gol)     slots.push({ a:gol,     c:"pos-gol",   lbl:"GOL" });
+  if (zags[0]) slots.push({ a:zags[0], c:"pos-zag-e", lbl:"ZAG" });
+  if (zags[1]) slots.push({ a:zags[1], c:"pos-zag-d", lbl:"ZAG" });
+  if (alas[0]) slots.push({ a:alas[0], c:"pos-ala-e", lbl:"ALA" });
+  if (alas[1]) slots.push({ a:alas[1], c:"pos-ala-d", lbl:"ALA" });
+  if (ata)     slots.push({ a:ata,     c:"pos-ata",   lbl:"ATA" });
+
+  /* 7. Banner banco / rodizio */
+  var modoGoleiro = (document.getElementById("cfg-modo-goleiro")||{}).value || "com";
   var html = "";
-  for (var i = 0; i < slots.length; i++) {
+  if (modoGoleiro === "sem-rodizio") {
+    html += '<div class="gk-rodizio-banner">Sem goleiro fixo &bull; Rodizio no gol a cada partida</div>';
+  } else if (reservasRodada && reservasRodada.length > 0) {
+    var nBanco = reservasRodada.map(function(r){
+      return (r.apelido||r.nome.split(" ")[0]) + " (" + (r.papel||r.posicao||"BAN") + ")";
+    }).join(", ");
+    html += '<div class="gk-rodizio-banner" style="bottom:2%;font-size:0.7rem;">Partida #' +
+            (rodadaIndex+1) + ' &bull; Banco: ' + nBanco + '</div>';
+  }
+
+  /* 8. Renderiza slots */
+  for (var i=0; i<slots.length; i++) {
     var s = slots[i];
-    var atleta = s.a;
+    var at = s.a;
+    var foto = urlFoto(at.foto);
+    var isGk = s.lbl === "GOL";
+    var eClass = "encaixe-" + (at.encaixe||"principal");
 
-    if (!atleta) {
-      html += '<div class="slot ' + s.c + '">' +
-        '<div class="slot-photo empty"></div>' +
-        '<div class="slot-tag">' + s.lbl + '</div>' +
-      '</div>';
-    } else {
-      var foto = urlFoto(atleta.foto);
-      var encaixeClass = "encaixe-" + (atleta.encaixe || "principal");
-
-      html += '<div class="slot ' + s.c + '">' +
+    html +=
+      '<div class="slot ' + s.c + (isGk ? ' slot-gk' : '') + '">' +
         '<div class="slot-photo">' +
-          (foto ? '<img src="' + foto + '" alt="' + atleta.nome + '">' : '<span style="color:#fff; font-size:0.75rem; font-weight:800; display:flex; align-items:center; justify-content:center; height:100%;">' + (atleta.posicao || s.lbl) + '</span>') +
+          (foto
+            ? '<img src="' + foto + '" alt="' + (at.apelido||at.nome) + '">'
+            : '<span style="color:#fff;font-size:0.85rem;font-weight:900;display:flex;align-items:center;justify-content:center;height:100%;">' + s.lbl + '</span>'
+          ) +
         '</div>' +
         '<div class="slot-tag">' +
-          (atleta.apelido || atleta.nome.split(" ")[0]) +
-          '<span class="tag-ovr">' + atleta.ovr + '</span>' +
-          '<span class="encaixe-badge ' + encaixeClass + '">' + (atleta.papel || s.lbl) + '</span>' +
+          (at.apelido||at.nome.split(" ")[0]) +
+          '<span class="tag-ovr">' + at.ovr + '</span>' +
+          '<span class="encaixe-badge ' + eClass + '">' + s.lbl + '</span>' +
         '</div>' +
       '</div>';
-    }
   }
+
   pitch.innerHTML = html;
 }
 
@@ -525,8 +792,10 @@ function compartilharWhatsApp() {
   msg += "Módulo Inteligente por OVR & Posições%0A%0A";
 
   resultadoAtual.times.forEach(function(t) {
-    msg += "*" + t.nome.toUpperCase() + "* (Média: " + t.mediaGeral + " OVR)%0A";
-    (t.titulares || []).forEach(function(at) {
+    var mediaW = t.mediaOVR !== undefined ? t.mediaOVR : (t.mediaGeral !== undefined ? t.mediaGeral : 0);
+    msg += "*" + t.nome.toUpperCase() + "* (Média: " + mediaW + " OVR)%0A";
+    var listaW = t.jogadores || t.titulares || [];
+    listaW.forEach(function(at) {
       var tag = "[" + (at.papel || at.posicao) + "]";
       msg += tag + " " + at.nome + " — " + at.ovr + " OVR%0A";
     });
@@ -540,7 +809,9 @@ function compartilharWhatsApp() {
     msg += "*RODÍZIO DAS PRIMEIRAS PARTIDAS:*%0A";
     for (var i = 0; i < Math.min(4, partidasAtuais.length); i++) {
       var p = partidasAtuais[i];
-      msg += "Jogo " + p.numero + ": " + p.timeA + " (" + p.goleiroA + ") x " + p.timeB + " (" + p.goleiroB + ")%0A";
+      var gkA = p.goleiroTimeA || p.goleiroA || (p.goleiroObjA ? p.goleiroObjA.nome : 'Escalado');
+      var gkB = p.goleiroTimeB || p.goleiroB || (p.goleiroObjB ? p.goleiroObjB.nome : 'Escalado');
+      msg += "Jogo " + p.numero + ": " + p.timeA + " (" + gkA + ") x " + p.timeB + " (" + gkB + ")%0A";
     }
     msg += "%0A";
   }

@@ -300,13 +300,47 @@
   margin-left: 3px;
 }
 
-/* Coordenadas: formação 1-2-2-1 */
+/* Coordenadas oficiais: Formação 1-2-2-1 (1 GOL, 2 ZAG, 2 ALA, 1 ATA) */
 .pos-gol   { left: 50%; bottom: 6%; }
-.pos-zag-e { left: 28%; bottom: 24%; }
-.pos-zag-d { left: 72%; bottom: 24%; }
-.pos-ala-e { left: 18%; bottom: 48%; }
-.pos-ala-d { left: 82%; bottom: 48%; }
-.pos-pivo  { left: 50%; bottom: 72%; }
+.pos-zag-e { left: 26%; bottom: 24%; }
+.pos-zag-d { left: 74%; bottom: 24%; }
+.pos-zag   { left: 50%; bottom: 24%; }
+.pos-ala-e { left: 16%; bottom: 50%; }
+.pos-ala-d { left: 84%; bottom: 50%; }
+.pos-mei   { left: 50%; bottom: 50%; }
+.pos-mei-e { left: 32%; bottom: 50%; }
+.pos-mei-d { left: 68%; bottom: 50%; }
+.pos-pivo  { left: 50%; bottom: 76%; }
+.pos-ata   { left: 50%; bottom: 76%; }
+.pos-ata-e { left: 32%; bottom: 76%; }
+.pos-ata-d { left: 68%; bottom: 76%; }
+
+.gk-rodizio-banner {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(18, 22, 32, 0.85);
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  color: var(--gold);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Goleiro: borda dourada no slot */
+.slot-gk .slot-photo {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.6);
+}
+.slot-gk .slot-tag {
+  border-color: var(--gold);
+  color: var(--gold);
+}
 
 /* === Resumo dos Times === */
 .teams-grid {
@@ -656,5 +690,149 @@
   font-size: 0.85rem;
   line-height: 1;
 }
+
+/* === Escala e Rodízio de Jogadores (Revezamento) === */
+.escala-revezamento-wrap {
+  border-top: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.15);
+  padding: 10px 14px;
+}
+
+.escala-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-white);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all var(--trans);
+}
+
+.escala-toggle-btn:hover {
+  background: rgba(212, 160, 23, 0.12);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.escala-conteudo {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.escala-rodada-card {
+  background: var(--bg-input);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+.escala-rodada-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.escala-rodada-title {
+  font-weight: 800;
+  color: var(--gold);
+  font-family: var(--font-display);
+}
+
+.troca-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.troca-convidado {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.troca-fixo {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.troca-mista {
+  background: rgba(234, 179, 8, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.partida-escalacao-bloco {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.escalacao-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badge-quadra-lista {
+  color: #86efac;
+  font-weight: 600;
+}
+
+.badge-banco-lista {
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.field-round-selector {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.round-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-gray);
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+
+.round-pill:hover, .round-pill.active {
+  background: var(--gold);
+  color: var(--text-on-gold);
+  border-color: var(--gold);
+}
+
 
 
