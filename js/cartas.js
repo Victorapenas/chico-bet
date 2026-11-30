@@ -122,11 +122,89 @@ function montarCartaHTML(j) {
   '</div>';
 }
 
+// Variável para armazenar o atleta selecionado para exclusão
+var atletaParaExcluir = null;
+
 function excluirJogador(id) {
-  if (!confirm("Remover este atleta do elenco?")) return;
+  var lista = carregarJogadores();
+  var j = null;
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].id === id) {
+      j = lista[i];
+      break;
+    }
+  }
+
+  if (!j) return;
+  atletaParaExcluir = j;
+
+  var modal = document.getElementById("modal-confirm-exclusao");
+  var cardPreview = document.getElementById("confirm-atleta-card");
+  if (cardPreview) {
+    var temFoto = j.foto && j.foto.trim() !== "";
+    var fotoHtml = temFoto
+      ? '<img src="' + j.foto + '" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold);">'
+      : '<div style="width: 48px; height: 48px; border-radius: 50%; background: #27272a; border: 2px dashed var(--gold); display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: var(--font-display); color: var(--gold); font-size: 1.1rem;">' + iniciais(j.nome) + '</div>';
+
+    cardPreview.innerHTML = fotoHtml +
+      '<div style="flex: 1;">' +
+        '<div style="font-weight: 700; color: #fff; font-size: 0.95rem;">' + j.nome + (j.apelido && j.apelido !== j.nome ? ' <span style="color: var(--gold);">("' + j.apelido + '")</span>' : '') + '</div>' +
+        '<div style="font-size: 0.8rem; color: var(--text-gray); display: flex; gap: 8px; align-items: center; margin-top: 3px;">' +
+          '<span class="pos-badge pos-' + j.posicao + '">' + j.posicao + '</span>' +
+          '<span>OVR: <strong style="color: var(--gold);">' + j.ovr + '</strong></span>' +
+          '&bull; <span>' + (j.origem || 'IFBA') + '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  if (modal) modal.classList.add("active");
+}
+
+function fecharModalExclusao() {
+  var modal = document.getElementById("modal-confirm-exclusao");
+  if (modal) modal.classList.remove("active");
+  atletaParaExcluir = null;
+}
+
+function confirmarExclusaoAtleta() {
+  if (!atletaParaExcluir) return;
+  var id = atletaParaExcluir.id;
+  var nome = atletaParaExcluir.nome;
+
+  // 1. Atualiza elenco local e LocalStorage
   var lista = carregarJogadores().filter(function(j) { return j.id !== id; });
   guardarJogadores(lista);
+
+  // 2. Executa exclusão no banco de dados relacional MySQL via API REST
+  if (typeof window !== "undefined" && window.location.protocol.startsWith("http")) {
+    fetch("api/jogadores.php?id=" + encodeURIComponent(id), {
+      method: "DELETE"
+    }).catch(function(err) {
+      console.warn("Aviso ao remover via API:", err);
+    });
+  }
+
+  fecharModalExclusao();
   renderizarCartas();
+  if (typeof renderizarPresenca === "function") renderizarPresenca();
   atualizarDashboard();
-  notify("Atleta removido do elenco.");
+  notify("Atleta " + nome + " removido com sucesso.");
 }
+
+// Inicializa os manipuladores do modal de confirmação profissional
+document.addEventListener("DOMContentLoaded", function() {
+  var btnCancelar = document.getElementById("btn-cancelar-exclusao");
+  var btnFecharX = document.getElementById("btn-fechar-confirm-modal");
+  var btnConfirmar = document.getElementById("btn-executar-exclusao");
+  var modal = document.getElementById("modal-confirm-exclusao");
+
+  if (btnCancelar) btnCancelar.addEventListener("click", fecharModalExclusao);
+  if (btnFecharX) btnFecharX.addEventListener("click", fecharModalExclusao);
+  if (btnConfirmar) btnConfirmar.addEventListener("click", confirmarExclusaoAtleta);
+
+  if (modal) {
+    modal.addEventListener("click", function(e) {
+      if (e.target === modal) fecharModalExclusao();
+    });
+  }
+});

@@ -32,12 +32,19 @@
           </div>
         </a>
 
-        <nav>
+        <nav style="display: flex; align-items: center; gap: 12px;">
           <ul class="main-nav">
             <li><button class="nav-btn active" data-tela="inicio">Início</button></li>
             <li><button class="nav-btn" data-tela="elenco">Elenco &amp; Cartas</button></li>
             <li><button class="nav-btn" data-tela="setup">Sortear Baba</button></li>
           </ul>
+
+          <!-- Autenticação / Perfil -->
+          <button class="btn btn-sm btn-secondary" id="btn-auth-header">Entrar</button>
+          <div id="auth-usuario-logado" style="display:none;" class="auth-user-badge">
+            <span>Olá, <strong id="auth-nome-usuario">Admin</strong></span>
+            <button class="btn btn-ghost btn-sm" id="btn-logout-header" style="padding:2px 6px; font-size:0.75rem; border:none; color:var(--text-gray);" title="Sair do sistema">Sair</button>
+          </div>
         </nav>
       </div>
     </div>
@@ -133,14 +140,14 @@
     <section id="v-setup" class="view">
       <div class="setup-wrap">
         <div style="margin-bottom: 18px;">
-          <h2 style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 800;">Setup da Partida</h2>
-          <p style="color: var(--text-gray); font-size: 0.88rem;">Configure a quantidade de times, modo de goleiro e presença dos atletas.</p>
+          <h2 style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 800;">Lista de Presença &amp; Sorteio</h2>
+          <p style="color: var(--text-gray); font-size: 0.88rem;">Marque os jogadores presentes na quadra hoje e clique no botão para sortear os times.</p>
         </div>
 
         <!-- Painel de Configurações do Sorteio -->
         <div class="info-bar" style="background:var(--bg-card); border-left:4px solid var(--gold); padding:16px; margin-bottom:18px;">
           <div style="font-weight:700; font-size:0.95rem; color:var(--text-white); margin-bottom:12px;">
-            ⚙️ Regras do Sorteio (Módulo Chico B.E.T)
+            Opções do Baba (Opcional)
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
@@ -170,9 +177,8 @@
             <div>
               <label class="form-label" for="cfg-modo-goleiro">Modo de Goleiro:</label>
               <select id="cfg-modo-goleiro" class="form-input">
-                <option value="com" selected>Com Goleiro (Goleiro natural do elenco)</option>
-                <option value="sem-rodizio">Sem Goleiro: Rodízio entre os jogadores do time</option>
-                <option value="sem-externo">Sem Goleiro: Alguém de fora agarra</option>
+                <option value="com" selected>Com Goleiro (Goleiros fixos do elenco)</option>
+                <option value="sem-rodizio">Sem Goleiro (Rodízio entre os jogadores do time)</option>
               </select>
             </div>
 
@@ -181,21 +187,13 @@
               <label class="form-label" for="cfg-excedente">Jogadores Excedentes:</label>
               <select id="cfg-excedente" class="form-input">
                 <option value="reservas" selected>Reservas dos Times (Todos jogam no revezamento)</option>
-                <option value="fila">Fila de Espera (Prioridade histórico)</option>
+                <option value="fila">Fila de Espera (Prioridade por histórico)</option>
               </select>
             </div>
           </div>
 
-          <!-- Goleiros de Fora (se modo for sem-externo ou fallback) -->
-          <div id="box-goleiros-fora" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-            <label class="form-label">Goleiros de Fora Convidados (opcional):</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="input-gk-fora-nome" class="form-input" placeholder="Nome do goleiro de fora...">
-              <input type="number" id="input-gk-fora-ovr" class="form-input" style="width:100px;" placeholder="OVR" value="70" min="40" max="99">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-gk-fora">+ Adicionar</button>
-            </div>
-            <div id="lista-gks-fora-tags" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
-          </div>
+          <!-- Sugestão Inteligente de Times baseada nos atletas presentes -->
+          <div id="box-sugestao-times" style="margin-top:14px;"></div>
         </div>
 
         <div class="quick-bar">
@@ -232,7 +230,7 @@
             <div id="balance-status-text" style="font-size: 0.88rem; color: var(--text-gray); margin-top: 2px;"></div>
           </div>
           <div class="result-bar-actions">
-            <button class="btn btn-secondary btn-sm" data-tela="setup">Ajustar Configuração</button>
+            <button class="btn btn-secondary btn-sm" data-tela="setup">Voltar e Mudar Presença</button>
             <button class="btn btn-primary btn-sm" id="btn-refazer-sorteio">Sortear Novamente</button>
           </div>
         </div>
@@ -244,6 +242,9 @@
         <div class="field-tabs" id="field-tabs-wrap">
           <!-- Preenchido dinamicamente via sorteio-ui.js -->
         </div>
+
+        <!-- Seletor de Rodada do Revezamento para visualização no campo -->
+        <div id="field-rounds-wrap" class="field-round-selector"></div>
 
         <!-- CAMPO TÁTICO ESTILO 7A0 (7a0.com.br) -->
         <div class="pitch-wrap">
@@ -431,6 +432,134 @@
     </div>
   </div>
 
+  <!-- Modal de Autenticação (Login & Cadastro) -->
+  <div class="modal-bg" id="modal-auth">
+    <div class="modal-panel" style="max-width: 440px;">
+      <div class="modal-head">
+        <h3 id="auth-modal-title">Acesso ao Sistema</h3>
+        <button class="modal-close" id="auth-modal-fechar">&times;</button>
+      </div>
+
+      <!-- Abas de Login, Cadastro e Esqueci a Senha -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tab-login-btn">Entrar</button>
+        <button type="button" class="auth-tab-btn" id="tab-reg-btn">Criar Conta</button>
+        <button type="button" class="auth-tab-btn" id="tab-esqueci-btn">Esqueci a Senha</button>
+      </div>
+
+      <!-- Caixa de Feedback/Alertas -->
+      <div id="auth-feedback" class="auth-feedback-box"></div>
+
+      <!-- Formulário de Login -->
+      <div id="pane-auth-login">
+        <form id="form-login">
+          <div class="form-group">
+            <label class="form-label" for="login-email">E-mail Cadastrado *</label>
+            <input type="email" id="login-email" class="form-input" placeholder="ex: admin@chico.bet" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-senha">Senha *</label>
+            <input type="password" id="login-senha" class="form-input" placeholder="Sua senha secreta" required>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-gray); margin-bottom: 14px;">
+            Acesso administrador: <strong>admin@chico.bet</strong> / senha: <strong>admin123</strong>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        </form>
+      </div>
+
+      <!-- Formulário de Registro -->
+      <div id="pane-auth-registro" style="display: none;">
+        <form id="form-registro">
+          <div class="form-group">
+            <label class="form-label" for="reg-nome">Nome Completo *</label>
+            <input type="text" id="reg-nome" class="form-input" placeholder="Seu nome" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">E-mail *</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="seuemail@exemplo.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-senha">Senha (mínimo 6 dígitos) *</label>
+            <input type="password" id="reg-senha" class="form-input" placeholder="Mínimo 6 caracteres" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Cadastrar Usuário</button>
+        </form>
+      </div>
+
+      <!-- Formulário de Esquecimento / Recuperação de Senha -->
+      <div id="pane-auth-esqueci" style="display: none;">
+        <form id="form-esqueci">
+          <div class="form-group">
+            <label class="form-label" for="esqueci-email">E-mail Cadastrado *</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="email" id="esqueci-email" class="form-input" placeholder="Digite seu e-mail de acesso" required style="flex: 1;">
+              <button type="button" class="btn btn-secondary" id="btn-solicitar-codigo" style="white-space: nowrap; font-size: 0.8rem;">
+                Gerar Código
+              </button>
+            </div>
+            <small style="color: var(--text-gray); font-size: 0.75rem; margin-top: 4px; display: block;">
+              Em ambiente de desenvolvimento local, o código de recuperação é gerado e exibido diretamente nesta tela.
+            </small>
+          </div>
+
+          <!-- Banner Local com o Código Simulado -->
+          <div id="box-codigo-local" class="local-code-banner" style="display: none;">
+            <div class="local-code-tag">Ambiente Local (Simulação de E-mail)</div>
+            <p style="margin: 4px 0; font-size: 0.8rem; color: #cbd5e1;">Seu código de segurança foi gerado com sucesso:</p>
+            <div class="local-code-val" id="codigo-gerado-display">------</div>
+            <div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-autofill-codigo" style="font-size: 0.78rem;">
+                Preencher Código Automaticamente
+              </button>
+            </div>
+          </div>
+
+          <!-- Campos de Confirmação do Código e Nova Senha -->
+          <div id="box-campos-nova-senha" style="display: none;">
+            <div class="form-group">
+              <label class="form-label" for="esqueci-codigo">Código de Verificação (6 dígitos) *</label>
+              <input type="text" id="esqueci-codigo" class="form-input" placeholder="Digite o código gerado" maxlength="6" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="esqueci-nova-senha">Nova Senha (mínimo 6 dígitos) *</label>
+              <input type="password" id="esqueci-nova-senha" class="form-input" placeholder="Digite sua nova senha secreta" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Confirmar e Redefinir Senha</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Profissional de Confirmação de Exclusão de Atleta -->
+  <div class="modal-bg" id="modal-confirm-exclusao">
+    <div class="modal-panel" style="max-width: 440px; border-color: rgba(239, 68, 68, 0.45);">
+      <div class="modal-head" style="border-bottom-color: rgba(239, 68, 68, 0.2);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(239, 68, 68, 0.2); color: #ef4444; font-weight: 800;">!</span>
+          <h3 style="margin: 0; font-size: 1.1rem; color: #fff;">Confirmar Exclusão</h3>
+        </div>
+        <button class="modal-close" id="btn-fechar-confirm-modal">&times;</button>
+      </div>
+      <div style="margin-bottom: 20px;">
+        <p style="color: var(--text-gray); font-size: 0.88rem; margin-bottom: 14px;">
+          Tem certeza de que deseja remover este atleta do elenco oficial do baba?
+        </p>
+        <div id="confirm-atleta-card" class="confirm-atleta-card">
+          <!-- Card de prévia inserido dinamicamente via JS -->
+        </div>
+        <div style="background: rgba(239, 68, 68, 0.1); border-left: 3px solid #ef4444; padding: 8px 12px; font-size: 0.78rem; color: #fca5a5; border-radius: 4px;">
+          Esta ação removerá o registro do banco de dados relacional e atualizará instantaneamente os cálculos táticos e de rodízio.
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" id="btn-cancelar-exclusao">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btn-executar-exclusao">Confirmar Exclusão</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast de Notificação -->
   <div class="toast" id="toast"></div>
 
@@ -438,11 +567,11 @@
   <footer class="site-footer">
     <div class="container">
       <div style="margin-bottom: 4px;">
-        <span class="footer-brand">Chico B.E.T</span> &bull; Projeto de Programação Web — Etapa 2
+        <span class="footer-brand">Chico B.E.T</span> &bull; Projeto de Programação Web — Etapa 3 (Versão Final com Banco SQL)
       </div>
       <div>
         <strong>Instituto Federal da Bahia (IFBA) campus Eunápolis</strong> | ADS — 4º Semestre<br>
-        Docente: Ana Cristina Linhares | Equipe: Victor Hugo, Paulo Amaral, Kauan Bento, Francisco António e Yan Lacerda.
+        Docente: Ana Cristina Linhares | Discentes: Victor Hugo, Paulo Amaral, Kauan Bento, Francisco António e Yan Lacerda.
       </div>
     </div>
   </footer>
@@ -455,6 +584,7 @@
   <script src="js/cadastro.js"></script>
   <script src="sorteio.js"></script>
   <script src="js/sorteio-ui.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
