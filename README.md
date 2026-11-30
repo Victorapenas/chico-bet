@@ -262,22 +262,20 @@ chico-bet/
 
 ---
 
-## 👥 Equipe de Desenvolvimento e Contribuições
+## 👥 Equipe de Desenvolvimento e Contribuições (Resenha FC)
 
-Equipe de discentes do 4º Semestre de Análise e Desenvolvimento de Sistemas (IFBA Campus Eunápolis):
+Equipe de discentes autores do 4º Semestre de Análise e Desenvolvimento de Sistemas (IFBA Campus Eunápolis):
 
-| Discente | Matrícula | Principais Contribuições no Projeto |
+| Discente | Matrícula | Papel e Contribuição no Projeto |
 |---|---|---|
-| **Victor Hugo Santana Sousa** | `202511240019` | Arquitetura Full-Stack, Algoritmo 2-Opt Swaps, APIs RESTful PHP e Integração PDO |
-| **Paulo César Barreto Amaral** | `202411240025` | Lógica dos 3 Modos de Goleiro, Fila de Espera, Regras de Negócio e Testes |
-| **Kauan Bento Cerqueira** | `202511240004` | Design UI/UX, Prancheta Tática 1-2-2-1, Vagas Abertas Tracejadas e Cartas FUT |
-| **Francisco Simão Escrita António** | `202511240033` | Motor de Revezamento Individual (Convidado ⇆ Fixo), CSS Modular e Base de Dados |
-| **Yan Cristiano Oliveira Lacerda** | `202511240020` | Interatividade DOM, Validações de Formulário, Compartilhamento e Documentação |
-| **Ana Beatriz de Andrade Casiano** | `202511240028` | Endpoints RESTful PHP, Normalização SQL e Tratamento de Erros JSON |
-| **Daniele Soares de Araujo** | `202511240037` | Persistência de Dados, Script `setup_db.php` e Validações de Integridade |
-| **Lucas de Oliveira Figueiredo** | `202511240023` | Camada de Segurança, Criptografia de Senhas (Bcrypt) e Sessões HttpOnly |
-| **Luís Roberto Barbosa Braga Almeida** | `202511240017` | Catálogo de Cartas FUT, Seletor de Ordenação por OVR e Badges de Fintas |
-| **Ellen Cristina Ferreira Bispo** | `202511240006` | Feedback Visual do Usuário, Modais de Confirmação e Testes de Usabilidade |
+| **Paulo César Barreto Amaral** | `202411240025` | **Arquiteto da Lógica de Negócio e Algoritmos (JavaScript):** Focou no coração do sistema para o sorteio funcionar redondinho. |
+| **Victor Hugo Santana Sousa** | `202511240019` | **Mestre da Estrutura HTML:** Colaboração fortíssima na Lógica JavaScript junto com o Paulo e integração Full-Stack. |
+| **Kauan Bento Cerqueira** | `202511240004` | **Mago da Estilização, Design & UI/UX (CSS Modular):** Atuou junto com o Francisco para deixar tudo com cara de FIFA. |
+| **Francisco Simão Escrita António** | `202511240033` | **Responsável pela Estilização (CSS):** Junto com o Bento no design visual e responsável pela Documentação do projeto. |
+| **Yan Cristiano Oliveira Lacerda** | `202511240020` | **Estrutura (HTML) e Documentação:** Trabalhou na estruturação HTML junto com o Victor e cuidou da Documentação. |
+
+> 📌 **Nota sobre a Base de Dados de Elenco:**  
+> A autoria e desenvolvimento do software são de exclusiva responsabilidade dos **5 discentes autores** acima. Os nomes, apelidos e dados dos demais discentes cadastrados no banco de dados e exibidos nas Cartas FUT foram extraídos a partir da lista oficial de estudantes do SUAP (IFBA Eunápolis) para fins de teste de carga, simulação realista de presença e validação do algoritmo combinatório.
 
 ---
 

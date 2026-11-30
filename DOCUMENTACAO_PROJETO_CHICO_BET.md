@@ -16,17 +16,15 @@
 
 <br><br><br>
 
-**DISCENTES / EQUIPE DE DESENVOLVIMENTO:**
-- **Victor Hugo Santana Sousa** (Matrícula: `202511240019`) — Estrutura Full-Stack, Algoritmo 2-Opt e API REST
-- **Paulo César Barreto Amaral** (Matrícula: `202411240025`) — Lógica de Goleiros, Fila de Espera e Regras de Negócio
-- **Kauan Bento Cerqueira** (Matrícula: `202511240004`) — Design UI/UX, Campo Tático 1-2-2-1 e Cartas FUT
-- **Francisco Simão Escrita António** (Matrícula: `202511240033`) — Estilização CSS, Revezamento Individual e Dados
-- **Yan Cristiano Oliveira Lacerda** (Matrícula: `202511240020`) — Interatividade DOM, Validações e Controles
-- **Ana Beatriz de Andrade Casiano** (Matrícula: `202511240028`) — Endpoints RESTful PHP e Modelagem SQL
-- **Daniele Soares de Araujo** (Matrícula: `202511240037`) — Persistência de Dados e Validações Back-end
-- **Lucas de Oliveira Figueiredo** (Matrícula: `202511240023`) — Segurança, Sessões e Criptografia Bcrypt
-- **Luís Roberto Barbosa Braga Almeida** (Matrícula: `202511240017`) — Componentes Visuais e Catálogo de Cartas
-- **Ellen Cristina Ferreira Bispo** (Matrícula: `202511240006`) — Feedback do Usuário e Modais de Confirmação
+**DISCENTES / EQUIPE DE DESENVOLVIMENTO (AUTORES):**
+- **Paulo César Barreto Amaral** (Matrícula: `202411240025`) — Arquiteto da Lógica de Negócio e Algoritmos (JavaScript). Focou no coração do sistema para o sorteio funcionar redondinho.
+- **Victor Hugo Santana Sousa** (Matrícula: `202511240019`) — Mestre da Estrutura HTML e colaboração fortíssima na Lógica JavaScript junto com o Paulo.
+- **Kauan Bento Cerqueira** (Matrícula: `202511240004`) — O mago da Estilização, Design & UI/UX (CSS Modular), atuando junto com o Francisco para deixar tudo com cara de FIFA.
+- **Francisco Simão Escrita António** (Matrícula: `202511240033`) — Responsável pela Estilização (CSS) junto com o Bento e pela Documentação do projeto.
+- **Yan Cristiano Oliveira Lacerda** (Matrícula: `202511240020`) — Trabalhou na Estrutura (HTML) junto com o Victor e cuidou da Documentação.
+
+> **Nota Metodológica sobre o Elenco de Testes:**  
+> A equipe de concepção, codificação e documentação deste projeto é formada estritamente pelos **5 discentes autores** acima. Os demais discentes cadastrados no banco de dados e exibidos no catálogo de cartas foram incluídos como massa de dados de teste realística, extraída a partir da lista oficial de estudantes do SUAP (IFBA Eunápolis), viabilizando simulações práticas de presença com turmas cheias (até 35 pessoas) e estresse dos algoritmos combinatórios.
 
 <br><br>
 
@@ -349,7 +347,10 @@ O motor calcula as substituições rodada a rodada respeitando a regra de ouro:
 
 ## 6. ELENCO OFICIAL INTEGRADO DA TURMA DE ADS (35 INTEGRANTES)
 
-O elenco do sistema reflete fielmente os 34 discentes matriculados no 4º semestre de ADS do IFBA Campus Eunápolis, acrescidos da docente avaliadora como Cartão Especial de Diretoria Técnica:
+O elenco do sistema reflete fielmente os discentes matriculados no 4º semestre de ADS do IFBA Campus Eunápolis, acrescidos da docente avaliadora como Cartão Especial de Diretoria Técnica:
+
+> 📌 **Origem dos Dados e Contexto de Testes:**  
+> A lista de atletas abaixo foi extraída a partir da lista oficial de estudantes do SUAP (IFBA Eunápolis) para permitir testes em escala real do algoritmo combinatório e simulação realista de presença. Os desenvolvedores oficiais do software são os **5 discentes autores** (**Paulo Amaral, Victor Hugo, Kauan Bento, Francisco António e Yan Lacerda**), enquanto os demais estudantes compõem a base demonstrativa de dados esportivos.
 
 | Nº | Nome Oficial do Atleta | Apelido | Pos. | OVR | Pé | Status |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: |

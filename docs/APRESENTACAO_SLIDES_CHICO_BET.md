@@ -13,17 +13,14 @@
 #### **B**alanceador de **E**quipes e **T**orneios
 *Solução Full-Stack para Gestão de Elenco, Cartas Estilo FUT e Sorteio Tático Inteligente 1-2-2-1*
 
-**Equipe de Discentes (Turma ADS - 4º Semestre):**
-- **Victor Hugo Santana Sousa** (Líder Técnico & Full-Stack)
-- **Paulo César Barreto Amaral** (Lógica de Goleiros & Fila de Espera)
-- **Kauan Bento Cerqueira** (Design UI/UX & Prancheta Tática 1-2-2-1)
-- **Francisco Simão Escrita António** (Revezamento Individual & CSS Modular)
-- **Yan Cristiano Oliveira Lacerda** (Interatividade DOM & WhatsApp)
-- **Ana Beatriz de Andrade Casiano** (API RESTful PHP & Modelagem SQL)
-- **Daniele Soares de Araujo** (Persistência & Validações Back-end)
-- **Lucas de Oliveira Figueiredo** (Segurança, Sessões & Bcrypt)
-- **Luís Roberto Barbosa Braga Almeida** (Catálogo de Cartas FUT & Componentes)
-- **Ellen Cristina Ferreira Bispo** (Feedback Visual & Modais de Confirmação)
+**Equipe de Discentes Autores (Turma ADS - 4º Semestre):**
+- **Paulo César Barreto Amaral** (Arquiteto da Lógica de Negócio e Algoritmos JavaScript)
+- **Victor Hugo Santana Sousa** (Mestre da Estrutura HTML e Lógica JavaScript)
+- **Kauan Bento Cerqueira** (Mago da Estilização, Design & UI/UX CSS Modular)
+- **Francisco Simão Escrita António** (Estilização CSS e Documentação do Projeto)
+- **Yan Cristiano Oliveira Lacerda** (Estrutura HTML e Documentação do Projeto)
+
+> *Nota: Os demais nomes cadastrados no sistema foram extraídos da lista de estudantes do SUAP para simulação realista de presença e testes de carga do elenco.*
 
 **Docente Avaliadora:** Profª Ana Cristina Oliveira Linhares  
 *Eunápolis - BA, 2026*
