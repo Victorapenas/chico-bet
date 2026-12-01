@@ -54,45 +54,150 @@ function htmlEscudoTime(nomeTime) {
   return '<span class="card-club-badge" title="' + (nomeTime || 'IFBA') + '">IFBA</span>';
 }
 
-// 5. Carregar jogadores do LocalStorage ou PHP Backend
+// Cache em memória dos jogadores (sincronizado com o banco MySQL)
+var _jogadoresMemoria = null;
+
+function backendJogadoresAtivo() {
+  return typeof window !== "undefined" && (window.BACKEND_PHP_ATIVO || window.location.protocol.startsWith("http"));
+}
+
+function atualizarCacheLocalJogadores(lista) {
+  var copia = Array.isArray(lista) ? lista.slice() : [];
+  _jogadoresMemoria = copia;
+  try {
+    localStorage.setItem(CHAVE_DADOS, JSON.stringify(copia));
+  } catch (err) {
+    console.warn("Aviso ao atualizar cache no LocalStorage:", err);
+  }
+  return copia;
+}
+
+// 5. Carregar jogadores priorizando o banco MySQL (window.ELENCO_PHP) sobre o LocalStorage
 function carregarJogadores() {
+  if (Array.isArray(_jogadoresMemoria)) {
+    return _jogadoresMemoria.slice();
+  }
+
+  // Quando servido pelo PHP, o banco MySQL (window.ELENCO_PHP) é a fonte da verdade
+  if (typeof window !== "undefined" && window.BACKEND_PHP_ATIVO && Array.isArray(window.ELENCO_PHP)) {
+    return atualizarCacheLocalJogadores(window.ELENCO_PHP).slice();
+  }
+
   var json = localStorage.getItem(CHAVE_DADOS);
   if (!json) {
     var base = (typeof window !== "undefined" && window.ELENCO_PHP && window.ELENCO_PHP.length > 0)
       ? window.ELENCO_PHP
       : ELENCO_PADRAO;
-    guardarJogadores(base);
-    return base.slice();
+    return atualizarCacheLocalJogadores(base).slice();
   }
   try {
-    return JSON.parse(json);
-  } catch (e) {
-    return ELENCO_PADRAO.slice();
-  }
+    var parsed = JSON.parse(json);
+    if (Array.isArray(parsed)) {
+      _jogadoresMemoria = parsed;
+      return parsed.slice();
+    }
+  } catch (e) {}
+
+  return atualizarCacheLocalJogadores(ELENCO_PADRAO).slice();
 }
 
-// 6. Salvar jogadores no LocalStorage com sincronização PHP opcional
-function guardarJogadores(lista) {
-  try {
-    localStorage.setItem(CHAVE_DADOS, JSON.stringify(lista));
-  } catch (err) {
-    console.warn("Aviso ao salvar LocalStorage:", err);
+// 5.1. Sincroniza a lista de jogadores diretamente do MySQL (GET api/jogadores.php)
+function sincronizarJogadoresDoBanco() {
+  if (!backendJogadoresAtivo()) {
+    return Promise.resolve(carregarJogadores());
   }
 
-  // Se o backend PHP estiver disponível, sincroniza via API REST
-  if (typeof window !== "undefined" && (window.BACKEND_PHP_ATIVO || window.location.protocol.startsWith("http"))) {
+  return fetch("api/jogadores.php", {
+    method: "GET",
+    cache: "no-store"
+  })
+    .then(function(res) {
+      return res.json().then(function(data) {
+        return { ok: res.ok, data: data };
+      });
+    })
+    .then(function(resp) {
+      if (resp.ok && resp.data && resp.data.status === "sucesso" && Array.isArray(resp.data.dados)) {
+        return atualizarCacheLocalJogadores(resp.data.dados).slice();
+      }
+      return carregarJogadores();
+    })
+    .catch(function(err) {
+      console.warn("Aviso ao sincronizar jogadores do banco MySQL:", err);
+      return carregarJogadores();
+    });
+}
+
+// 5.2. Salva (cria ou atualiza) um atleta individual diretamente no MySQL (POST api/jogadores.php)
+function salvarJogadorNoBanco(jogador) {
+  return fetch("api/jogadores.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(jogador)
+  })
+    .then(function(res) {
+      return res.text().then(function(texto) {
+        var data = null;
+        try {
+          data = JSON.parse(texto);
+        } catch (e) {
+          throw new Error("Resposta inválida do servidor (HTTP " + res.status + ").");
+        }
+        if (!res.ok || !data || data.status !== "sucesso") {
+          throw new Error((data && data.mensagem) ? data.mensagem : ("Erro ao salvar no banco (HTTP " + res.status + ")."));
+        }
+        return data;
+      });
+    });
+}
+
+// 5.3. Exclui um atleta diretamente no MySQL (DELETE api/jogadores.php?id=...)
+function excluirJogadorNoBanco(id) {
+  return fetch("api/jogadores.php?id=" + encodeURIComponent(id), {
+    method: "DELETE"
+  })
+    .then(function(res) {
+      return res.text().then(function(texto) {
+        var data = null;
+        try {
+          data = JSON.parse(texto);
+        } catch (e) {
+          throw new Error("Resposta inválida do servidor (HTTP " + res.status + ").");
+        }
+        if (!res.ok || !data || data.status !== "sucesso") {
+          throw new Error((data && data.mensagem) ? data.mensagem : ("Erro ao excluir no banco (HTTP " + res.status + ")."));
+        }
+        return data;
+      });
+    });
+}
+
+// 6. Salvar lista em lote no cache local e sincronizar com o banco MySQL
+function guardarJogadores(lista) {
+  atualizarCacheLocalJogadores(lista);
+
+  // Se o backend PHP estiver disponível, sincroniza em lote via API REST
+  if (backendJogadoresAtivo()) {
     try {
-      fetch("api/jogadores.php", {
+      return fetch("api/jogadores.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(lista)
-      }).catch(function() {
-        // Ignora silenciosamente em ambientes estáticos (ex: GitHub Pages / Vercel estático)
-      });
+      })
+        .then(function(res) {
+          if (!res.ok) {
+            console.error("Erro ao sincronizar elenco em lote no MySQL (HTTP " + res.status + ")");
+          }
+          return res.json().catch(function() { return null; });
+        })
+        .catch(function(err) {
+          console.warn("Aviso ao sincronizar elenco com o banco:", err);
+        });
     } catch (e) {
-      // Ignora silenciosamente
+      console.warn("Aviso ao iniciar sincronização em lote:", e);
     }
   }
+  return Promise.resolve(null);
 }
 
 // 7. Retorna foto ou placeholder

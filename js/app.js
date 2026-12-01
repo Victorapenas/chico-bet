@@ -4,7 +4,7 @@
  */
 
 document.addEventListener("DOMContentLoaded", function() {
-  // 1. Carrega dados no LocalStorage
+  // 1. Carrega elenco inicial (do MySQL via PHP quando disponível)
   carregarJogadores();
 
   // 2. Inicializa módulos
@@ -16,16 +16,26 @@ document.addEventListener("DOMContentLoaded", function() {
   // 3. Atualiza contadores
   atualizarDashboard();
 
+  // 3.1. Sincroniza sempre com a lista mais recente do banco de dados MySQL
+  if (typeof backendJogadoresAtivo === "function" && backendJogadoresAtivo() && typeof sincronizarJogadoresDoBanco === "function") {
+    sincronizarJogadoresDoBanco().then(function() {
+      renderizarCartas();
+      if (typeof renderizarPresenca === "function") renderizarPresenca();
+      atualizarDashboard();
+    });
+  }
+
   // 4. Restaurar elenco original
   var btnReset = document.getElementById("btn-reset-elenco");
   if (btnReset) {
     btnReset.addEventListener("click", function() {
       if (confirm("Deseja restaurar o elenco oficial com os integrantes do IFBA?")) {
-        guardarJogadores(ELENCO_PADRAO);
-        renderizarCartas();
-        renderizarPresenca();
-        atualizarDashboard();
-        notify("Elenco oficial do IFBA restaurado.");
+        Promise.resolve(guardarJogadores(ELENCO_PADRAO)).then(function() {
+          renderizarCartas();
+          if (typeof renderizarPresenca === "function") renderizarPresenca();
+          atualizarDashboard();
+          notify("Elenco oficial do IFBA restaurado no banco de dados.");
+        });
       }
     });
   }

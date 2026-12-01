@@ -313,23 +313,35 @@ function formatarJogador($row) {
 function normalizarCamposParaSalvar($input, $idForcado = null) {
     $stats = $input['stats'] ?? [];
     $nome = trim($input['nome'] ?? 'Jogador');
+    $apelido = trim($input['apelido'] ?? '');
+    if ($apelido === '') {
+        $apelido = $nome;
+    }
     $pos = strtoupper($input['posicao'] ?? 'MEI');
     $posSec = !empty($input['posicaoSecundaria']) ? strtoupper($input['posicaoSecundaria']) : null;
     $ovr = isset($input['ovr']) ? intval($input['ovr']) : 70;
+    $origem = trim($input['origem'] ?? '');
+    if ($origem === '') {
+        $origem = 'Eunápolis';
+    }
+    $time = trim($input['time'] ?? '');
+    if ($time === '') {
+        $time = 'IFBA Eunápolis';
+    }
 
     return [
         ':id' => $idForcado ?: ($input['id'] ?? ('j_' . uniqid())),
         ':nome' => $nome,
-        ':apelido' => trim($input['apelido'] ?? $nome),
+        ':apelido' => $apelido,
         ':posicao' => $pos,
         ':posicaoSecundaria' => $posSec,
         ':perna' => $input['perna'] ?? 'R',
         ':status' => $input['status'] ?? ($input['categoria'] ?? 'mensalista'),
         ':categoria' => $input['categoria'] ?? ($input['status'] ?? 'mensalista'),
-        ':origem' => trim($input['origem'] ?? 'EunÃ¡polis'),
+        ':origem' => $origem,
         ':pais' => $input['pais'] ?? 'Brasil',
         ':bandeira' => $input['bandeira'] ?? 'BR',
-        ':time' => $input['time'] ?? 'IFBA EunÃ¡polis',
+        ':time' => $time,
         ':foto' => $input['foto'] ?? '',
         ':rit' => intval($stats['rit'] ?? 70),
         ':fin' => intval($stats['fin'] ?? 70),

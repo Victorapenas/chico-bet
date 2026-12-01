@@ -180,53 +180,85 @@ function salvarJogador() {
 
   var ovr = calcularOVR(posicao, stats);
   var lista = carregarJogadores();
+  var editando = !!idEmEdicao;
+  var jogadorExistente = editando
+    ? lista.find(function(j) { return j.id === idEmEdicao; })
+    : null;
 
-  if (idEmEdicao) {
-    var idx = lista.findIndex(function(j) { return j.id === idEmEdicao; });
-    if (idx !== -1) {
-      lista[idx].nome = nome;
-      lista[idx].apelido = apelido;
-      lista[idx].posicao = posicao;
-      lista[idx].posicaoSecundaria = posicaoSecundaria;
-      lista[idx].perna = perna;
-      lista[idx].origem = origem;
-      lista[idx].bandeira = bandeira;
-      lista[idx].pais = pais;
-      lista[idx].categoria = categoria;
-      lista[idx].status = categoria;
-      lista[idx].stats = stats;
-      lista[idx].ovr = ovr;
-      if (fotoTempBase64 !== "") {
-        lista[idx].foto = fotoTempBase64;
+  var payload = {
+    id: editando ? idEmEdicao : ("j-" + Date.now()),
+    nome: nome,
+    apelido: apelido || nome,
+    posicao: posicao,
+    posicaoSecundaria: posicaoSecundaria,
+    perna: perna,
+    origem: origem,
+    bandeira: bandeira,
+    pais: pais,
+    categoria: categoria,
+    status: categoria,
+    time: (jogadorExistente && jogadorExistente.time) ? jogadorExistente.time : "IFBA Eunápolis",
+    foto: fotoTempBase64 !== "" ? fotoTempBase64 : ((jogadorExistente && jogadorExistente.foto) ? jogadorExistente.foto : ""),
+    stats: stats,
+    ovr: ovr,
+    vezesNoGol: (jogadorExistente && typeof jogadorExistente.vezesNoGol === "number") ? jogadorExistente.vezesNoGol : 0,
+    jogosForaSeguidos: (jogadorExistente && typeof jogadorExistente.jogosForaSeguidos === "number") ? jogadorExistente.jogosForaSeguidos : 0
+  };
+
+  function concluirAtualizacaoUI(jogadorSalvo) {
+    var listaAtual = carregarJogadores();
+    if (editando) {
+      var idx = listaAtual.findIndex(function(j) { return j.id === jogadorSalvo.id; });
+      if (idx !== -1) {
+        listaAtual[idx] = jogadorSalvo;
+      } else {
+        listaAtual.unshift(jogadorSalvo);
       }
-      notify("Atleta " + nome + " atualizado.");
+      notify("Atleta " + jogadorSalvo.nome + " atualizado no banco de dados.");
+    } else {
+      listaAtual.unshift(jogadorSalvo);
+      notify("Atleta " + jogadorSalvo.nome + " cadastrado no banco de dados.");
     }
-  } else {
-    var novo = {
-      id: "j-" + Date.now(),
-      nome: nome,
-      apelido: apelido,
-      posicao: posicao,
-      posicaoSecundaria: posicaoSecundaria,
-      perna: perna,
-      origem: origem,
-      bandeira: bandeira,
-      pais: pais,
-      categoria: categoria,
-      status: categoria,
-      time: "IFBA Eunápolis",
-      foto: fotoTempBase64,
-      stats: stats,
-      ovr: ovr,
-      vezesNoGol: 0,
-      jogosForaSeguidos: 0
-    };
-    lista.unshift(novo);
-    notify("Atleta " + nome + " cadastrado no elenco.");
+
+    if (typeof atualizarCacheLocalJogadores === "function") {
+      atualizarCacheLocalJogadores(listaAtual);
+    } else {
+      guardarJogadores(listaAtual);
+    }
+
+    fecharModal();
+    renderizarCartas();
+    if (typeof renderizarPresenca === "function") renderizarPresenca();
+    atualizarDashboard();
   }
 
-  guardarJogadores(lista);
-  fecharModal();
-  renderizarCartas();
-  atualizarDashboard();
+  // Persiste diretamente no banco de dados MySQL via API REST
+  if (typeof backendJogadoresAtivo === "function" && backendJogadoresAtivo() && typeof salvarJogadorNoBanco === "function") {
+    var btnSubmit = document.querySelector("#form-jogador button[type='submit']");
+    var textoOriginal = btnSubmit ? btnSubmit.textContent : "Salvar Atleta";
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Salvando...";
+    }
+
+    salvarJogadorNoBanco(payload)
+      .then(function(resp) {
+        var jogadorConfirmado = (resp && resp.jogador) ? resp.jogador : payload;
+        concluirAtualizacaoUI(jogadorConfirmado);
+      })
+      .catch(function(err) {
+        console.error("Erro ao salvar atleta no banco MySQL:", err);
+        alert("Não foi possível salvar o atleta no banco de dados: " + (err && err.message ? err.message : "erro desconhecido"));
+      })
+      .finally(function() {
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = textoOriginal;
+        }
+      });
+    return;
+  }
+
+  // Fallback apenas quando aberto offline sem servidor PHP (file://)
+  concluirAtualizacaoUI(payload);
 }

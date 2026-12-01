@@ -245,24 +245,48 @@ function confirmarExclusaoAtleta() {
   var id = atletaParaExcluir.id;
   var nome = atletaParaExcluir.nome;
 
-  // 1. Atualiza elenco local e LocalStorage
-  var lista = carregarJogadores().filter(function(j) { return j.id !== id; });
-  guardarJogadores(lista);
+  function concluirExclusaoLocal() {
+    var lista = carregarJogadores().filter(function(j) { return j.id !== id; });
+    if (typeof atualizarCacheLocalJogadores === "function") {
+      atualizarCacheLocalJogadores(lista);
+    } else {
+      guardarJogadores(lista);
+    }
 
-  // 2. Executa exclusão no banco de dados relacional MySQL via API REST
-  if (typeof window !== "undefined" && window.location.protocol.startsWith("http")) {
-    fetch("api/jogadores.php?id=" + encodeURIComponent(id), {
-      method: "DELETE"
-    }).catch(function(err) {
-      console.warn("Aviso ao remover via API:", err);
-    });
+    fecharModalExclusao();
+    renderizarCartas();
+    if (typeof renderizarPresenca === "function") renderizarPresenca();
+    atualizarDashboard();
+    notify("Atleta " + nome + " removido do banco de dados.");
   }
 
-  fecharModalExclusao();
-  renderizarCartas();
-  if (typeof renderizarPresenca === "function") renderizarPresenca();
-  atualizarDashboard();
-  notify("Atleta " + nome + " removido com sucesso.");
+  // Executa exclusão no banco de dados relacional MySQL via API REST antes de atualizar o cache local
+  if (typeof backendJogadoresAtivo === "function" && backendJogadoresAtivo() && typeof excluirJogadorNoBanco === "function") {
+    var btnConfirmar = document.getElementById("btn-executar-exclusao");
+    var textoOriginal = btnConfirmar ? btnConfirmar.textContent : "Confirmar Exclusão";
+    if (btnConfirmar) {
+      btnConfirmar.disabled = true;
+      btnConfirmar.textContent = "Excluindo...";
+    }
+
+    excluirJogadorNoBanco(id)
+      .then(function() {
+        concluirExclusaoLocal();
+      })
+      .catch(function(err) {
+        console.error("Erro ao excluir atleta no banco MySQL:", err);
+        alert("Não foi possível excluir o atleta do banco de dados: " + (err && err.message ? err.message : "erro desconhecido"));
+      })
+      .finally(function() {
+        if (btnConfirmar) {
+          btnConfirmar.disabled = false;
+          btnConfirmar.textContent = textoOriginal;
+        }
+      });
+    return;
+  }
+
+  concluirExclusaoLocal();
 }
 
 // Inicializa os manipuladores do modal de confirmação profissional
