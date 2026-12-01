@@ -844,7 +844,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "fotos\/foto_3.jpg",
+        "foto": "",
         "stats": {
             "rit": 48,
             "fin": 61,
@@ -870,7 +870,7 @@
         "pais": "Brasil",
         "bandeira": "BR",
         "time": "IFBA Eunápolis",
-        "foto": "",
+        "foto": "fotos\/foto_3.jpg",
         "stats": {
             "rit": 64,
             "fin": 64,
