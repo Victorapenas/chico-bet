@@ -5,6 +5,110 @@
 
 var idEmEdicao = null;
 var fotoTempBase64 = "";
+var processandoFoto = false;
+
+/**
+ * Redimensiona e comprime qualquer imagem no navegador antes de gerar Base64.
+ * Garante alta nitidez na carta FUT (até 600px, qualidade inicial 0.88)
+ * e teto rígido de tamanho (~350 KB em Base64) para nunca estourar limites do PHP/MySQL.
+ */
+function comprimirImagemParaBase64(file) {
+  return new Promise(function(resolve, reject) {
+    if (!file || !file.type || file.type.indexOf("image/") !== 0) {
+      reject(new Error("Selecione um arquivo de imagem válido (JPG, PNG ou WebP)."));
+      return;
+    }
+
+    var MAX_BASE64_CHARS = 350000; // ~350 KB em Base64 (~260 KB binário) — muito abaixo dos limites do MySQL/PHP
+    var tentativasDimensao = [
+      { maxDim: 600, qualidades: [0.88, 0.82, 0.75, 0.68, 0.60] },
+      { maxDim: 420, qualidades: [0.80, 0.72, 0.64, 0.55] },
+      { maxDim: 300, qualidades: [0.55] }
+    ];
+
+    var objectUrl = (typeof URL !== "undefined" && URL.createObjectURL) ? URL.createObjectURL(file) : null;
+    var img = new Image();
+
+    function limparUrl() {
+      if (objectUrl && URL.revokeObjectURL) {
+        try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+      }
+    }
+
+    img.onload = function() {
+      try {
+        var origW = img.naturalWidth || img.width;
+        var origH = img.naturalHeight || img.height;
+        if (!origW || !origH) {
+          limparUrl();
+          reject(new Error("Não foi possível ler as dimensões da imagem."));
+          return;
+        }
+
+        // Testa suporte a WebP (melhor compressão e mantém transparência de PNGs)
+        var testCanvas = document.createElement("canvas");
+        testCanvas.width = 1;
+        testCanvas.height = 1;
+        var suportaWebp = testCanvas.toDataURL("image/webp").indexOf("data:image/webp") === 0;
+        var mimeType = suportaWebp ? "image/webp" : "image/jpeg";
+
+        var melhorResultado = "";
+
+        for (var d = 0; d < tentativasDimensao.length; d++) {
+          var cfg = tentativasDimensao[d];
+          var escala = Math.min(1, cfg.maxDim / Math.max(origW, origH));
+          var largura = Math.max(1, Math.round(origW * escala));
+          var altura = Math.max(1, Math.round(origH * escala));
+
+          var canvas = document.createElement("canvas");
+          canvas.width = largura;
+          canvas.height = altura;
+          var ctx = canvas.getContext("2d");
+
+          if (!suportaWebp) {
+            // Fundo escuro neutro para PNG transparente quando em fallback JPEG
+            ctx.fillStyle = "#18181b";
+            ctx.fillRect(0, 0, largura, altura);
+          }
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, largura, altura);
+
+          for (var q = 0; q < cfg.qualidades.length; q++) {
+            var dataUrl = canvas.toDataURL(mimeType, cfg.qualidades[q]);
+            melhorResultado = dataUrl;
+            if (dataUrl.length <= MAX_BASE64_CHARS) {
+              limparUrl();
+              resolve(dataUrl);
+              return;
+            }
+          }
+        }
+
+        limparUrl();
+        resolve(melhorResultado);
+      } catch (err) {
+        limparUrl();
+        reject(err);
+      }
+    };
+
+    img.onerror = function() {
+      limparUrl();
+      reject(new Error("Não foi possível carregar a imagem selecionada. Tente JPG, PNG ou WebP."));
+    };
+
+    if (objectUrl) {
+      img.src = objectUrl;
+    } else {
+      var reader = new FileReader();
+      reader.onload = function(evt) { img.src = evt.target.result; };
+      reader.onerror = function() { reject(new Error("Erro ao ler o arquivo de imagem.")); };
+      reader.readAsDataURL(file);
+    }
+  });
+}
 
 function iniciarCadastro() {
   var modal = document.getElementById("modal-cadastro");
@@ -43,19 +147,38 @@ function iniciarCadastro() {
     selectPos.addEventListener("change", atualizarPrevisaoOVR);
   }
 
-  // Upload de foto
+  // Upload de foto com compressão automática no navegador
   var inputFoto = document.getElementById("player-photo");
   if (inputFoto) {
     inputFoto.addEventListener("change", function(e) {
       var file = e.target.files[0];
-      if (file) {
-        var reader = new FileReader();
-        reader.onload = function(evt) {
-          fotoTempBase64 = evt.target.result;
-          document.getElementById("photo-preview").src = fotoTempBase64;
-        };
-        reader.readAsDataURL(file);
+      if (!file) return;
+
+      var btnSubmit = document.querySelector("#form-jogador button[type='submit']");
+      var textoOriginal = btnSubmit ? btnSubmit.textContent : "Salvar Atleta";
+      processandoFoto = true;
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Otimizando foto...";
       }
+
+      comprimirImagemParaBase64(file)
+        .then(function(base64Otimizada) {
+          fotoTempBase64 = base64Otimizada;
+          document.getElementById("photo-preview").src = fotoTempBase64;
+        })
+        .catch(function(err) {
+          console.error("Erro ao otimizar foto:", err);
+          alert(err && err.message ? err.message : "Erro ao processar a foto selecionada.");
+          inputFoto.value = "";
+        })
+        .finally(function() {
+          processandoFoto = false;
+          if (btnSubmit) {
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = textoOriginal;
+          }
+        });
     });
   }
 
@@ -149,9 +272,15 @@ function fecharModal() {
   document.getElementById("modal-cadastro").classList.remove("active");
   idEmEdicao = null;
   fotoTempBase64 = "";
+  processandoFoto = false;
 }
 
 function salvarJogador() {
+  if (processandoFoto) {
+    notify("Aguarde a otimização da foto terminar...");
+    return;
+  }
+
   var nome = document.getElementById("player-name-in").value.trim();
   var apelido = document.getElementById("player-nick-in").value.trim();
   var posicao = document.getElementById("player-pos").value;

@@ -686,7 +686,7 @@ try {
   <script src="js/dados.js"></script>
   <script src="js/navegacao.js?v=2"></script>
   <script src="js/cartas.js?v=2"></script>
-  <script src="js/cadastro.js?v=2"></script>
+  <script src="js/cadastro.js?v=3"></script>
   <script src="sorteio.js"></script>
   <script src="js/sorteio-ui.js?v=8"></script>
   <script src="js/auth.js"></script>
